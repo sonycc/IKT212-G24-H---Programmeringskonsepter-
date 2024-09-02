@@ -1,58 +1,50 @@
-/*
 import scala.io.Source
+import java.io.{File, PrintWriter}
 
+object FileReader {
+  def main(args: Array[String]): Unit = {
+    // Specify the file path
+    val filePath = "puzzle_unsolved.txt"
 
+    // Create a File object
+    val file = new File(filePath)
 
-case class Puzzle(size: (Int, Int), grid: Array[Array[String]])
+    // Check if the file exists
+    if (!file.exists()) {
+      println(s"File not found: $filePath")
+      println("Creating a new file...")
 
-object PuzzleParser {
-  def parsePuzzle(lines: Iterator[String]): Puzzle = {
-    val sizePattern = """size (\d+)x(\d+)""".r
-    var size = (0, 0)
-    var grid: Array[Array[String]] = Array.empty
+      // Create the file and write a default message
+      try {
+        val writer = new PrintWriter(file)
+        writer.write("This is a default content. Please replace it with actual puzzle data.")
+        writer.close()
+        println(s"File created: $filePath")
+      } catch {
+        case ex: Exception =>
+          println(s"An error occurred while creating the file: ${ex.getMessage}")
+          sys.exit(1) // Exit the application with an error code
+      }
+    }
+    else{
+      // Now try to read the file
+      println("File found!")
+      try {
+        val source = Source.fromFile(filePath)
 
-    lines.takeWhile(_.nonEmpty).foreach {
-      case sizePattern(rows, cols) =>
-        size = (rows.toInt, cols.toInt)
-        grid = Array.ofDim[String](size._1, size._2)
-
-      case line if size != (0, 0) =>
-        val row = grid.indexWhere(_.forall(_ == null))
-        if (row >= 0) {
-          grid(row) = line.split(" ").map(_.trim)
+        // Iterate over each line and print it
+        for (line <- source.getLines()) {
+          println(line)
         }
 
-      case _ =>
-
+        // Close the source
+        source.close()
+      } catch {
+        case ex: Exception =>
+          println(s"An error occurred: ${ex.getMessage}")
+      }
     }
 
-    Puzzle(size, grid)
 
-  }
-
-  def parseFile(filename: String): List[Puzzle] = {
-    val lines = Source.fromFile(filename).getLines()
-    val puzzles = lines
-      .dropWhile(!_.startsWith("puzzles"))
-      .drop(1)
-      .filterNot(_.startsWith("puzzles"))
-      .mkString("\n")
-      .split("\nsize")
-      .filter(_.nonEmpty)
-      .map(p => parsePuzzle(p.split("\n").iterator))
-      .toList
-
-    puzzles
   }
 }
-
-object PuzzleApp extends App {
-  val puzzles = PuzzleParser.parseFile("puzzle_unsolved.txt")
-  puzzles.foreach { puzzle =>
-    println(s"Puzzle size: ${puzzle.size}")
-    puzzle.grid.foreach(row => println(row.mkString(" ")))
-    println()
-  }
-}
-
-*/

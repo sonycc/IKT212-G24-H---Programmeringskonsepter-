@@ -1,5 +1,6 @@
 
-case class Puzzle(size_X: Int, size_Y: Int,
+case class Puzzle(size_X: Int,
+                  size_Y: Int,
                   Grid: Array[Array[Node]],
                   HintRow: Array[Int],
                   HintCol: Array[Int]) {
@@ -19,12 +20,15 @@ case class Puzzle(size_X: Int, size_Y: Int,
     }
   }
 
-
+  // Method to check if cordinates are inside the puzzle grid
+  private def insideBounds(X: Int, Y: Int): Boolean = {
+    (0 <= X && X < size_X && 0 <= Y && Y < size_Y)
+  }
 
   // Method to create a new Puzzle with an updated Grid
-  def updateGrid(newGrid: Array[Array[Node]]): Puzzle = {
-    if (newGrid.length == size_X && newGrid.forall(_.length == size_Y)) {
-      new Puzzle(size_X, size_Y, newGrid, HintRow, HintCol)
+  def updateGrid(oldGrid: Array[Array[Node]]): Puzzle = {
+    if (oldGrid.length == size_X && oldGrid.forall(_.length == size_Y)) {
+      new Puzzle(size_X, size_Y, oldGrid, HintRow, HintCol)
     }
     else {
       throw new IllegalArgumentException("New grid dimensions must match the puzzle size.")
@@ -32,43 +36,38 @@ case class Puzzle(size_X: Int, size_Y: Int,
   }
 
   // Method to create a new Puzzle with updated HintRow
-  def updateHintRow(newHintRow: Array[Int]): Puzzle = {
-    if (newHintRow.length == size_Y) {
-      new Puzzle(size_X, size_Y, Grid, newHintRow, HintCol)
+  def updateHintRow(oldHintRow: Array[Int]): Puzzle = {
+    if (oldHintRow.length == size_Y) {
+      new Puzzle(size_X, size_Y, Grid, oldHintRow, HintCol)
     } else {
       throw new IllegalArgumentException("New hint row dimensions must match the puzzle size.")
     }
   }
 
   // Method to create a new Puzzle with updated HintCol
-  def updateHintCol(newHintCol: Array[Int]): Puzzle = {
-    if (newHintCol.length == size_X) {
-      new Puzzle(size_X, size_Y, Grid, HintRow, newHintCol)
+  def updateHintCol(oldHintCol: Array[Int]): Puzzle = {
+    if (oldHintCol.length == size_X) {
+      new Puzzle(size_X, size_Y, Grid, HintRow, oldHintCol)
     }
      else {
       throw new IllegalArgumentException("New hint column dimensions must match the puzzle size.")
     }
   }
 
-  private def insideBounds(X: Int, Y: Int): Boolean = {
-    (0 <= X && X <= size_X && 0 <= Y && Y <= size_Y)
-  }
-
+  //Method to update the Col&Row hints
   def updateHints(X: Int, Y: Int): Puzzle = {
     if (insideBounds(X,Y)) {
-      val newHintRow = HintRow.clone()
-      newHintRow(X) = newHintRow(X)-1
-      val newHintCol = HintCol.clone()
-      newHintCol(Y) = newHintCol(Y)-1
-
-
-      new Puzzle(size_X, size_Y, Grid, newHintRow, newHintCol)
+       return new Puzzle(size_X,
+        size_Y,
+        Grid,
+        HintRow.slice(0,X) ++ Array(HintRow(X)-1) ++ HintRow.slice(X+1,size_X),
+        HintCol.slice(0,Y) ++ Array(HintCol(Y)-1) ++ HintCol.slice(Y+1,size_Y))
     }
-      else
-      {
-        throw new IllegalArgumentException("New hint column dimensions must match the puzzle size.")
-      }
+    else
+    {
+      throw new IllegalArgumentException("New hint column dimensions must match the puzzle size.")
     }
+  }
 
   def updateNodeInGrid(X: Int, Y: Int, node: Node): Unit = {
     if (insideBounds(X,Y)) {
@@ -79,9 +78,134 @@ case class Puzzle(size_X: Int, size_Y: Int,
     }
   }
 
+  def getRow(Y: Int): Array[Node] = {
+    Grid(Y);
+  }
+  /*
+  def getRowCount(Y: Int): Int = {
+    Grid(Y) // for each Node in Grid: Array[Node]. Sum the ammount of Nodes with Status == 1 or Status == 4
+  }  
+   */
 
 
+  def getCol(X: Int): Array[Node] = {
+    val newArray: Array[Node] = new Array[Node](size_X);
+    for (i <- Grid.indices) {
+      newArray(i) = Grid(i)(X)
+    }
+    newArray;
+  }
+  
+  /*
+  def getRowCount(X: Int): Int = {
+    
+  }
+   */
+  
+  def getNode(X: Int, Y: Int): Node = {
+    Grid(Y)(X)
+  }
 
+  def firstRun(): Unit = {
+      for (row <- Grid.indices) { // Loop over row indices
+        if (HintRow(row) == 0){
+          println("Mark all as impossible");
+        }
+        else if(HintRow(row) == size_X ){
+          println("Mark all as possible")
+        }
+        //check for hint == 0//MAX
+        for (col <- Grid(row).indices) { // Loop over column indices for each row
+          //check for hint == 0//MAX
+          val node = Grid(row)(col) // Access the element in the grid
+          //set all edge nodes edges to impossible
+          //set all confirmed nodes leading and trailling nodes to possible
+
+        }
+      }
+    }
+
+  def solveLoop(): Unit = {
+    val solved:Boolean = false;
+    while(!solved){
+      for (i <- Grid.indices) { // Loop over row indices
+        //check for hint == 0
+        for (j <- Grid(i).indices) { // Loop over column indices for each row
+          //check for hint == 0
+          val node = Grid(i)(j) // Access the element in the grid
+          //Solve node if possible
+
+        }
+      }
+    }
+  }
+
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  def BF_Loop(): Unit = {
+    val solved:Boolean = false;
+    while(!solved){
+      for (i <- Grid.indices) { // Loop over row indices
+        //check for hint == 0
+        for (j <- Grid(i).indices) { // Loop over column indices for each row
+          //check for hint == 0
+          val node = Grid(i)(j) // Access the element in the grid
+          //Solve node if possible
+
+        }
+      }
+    }
+  }
+
+  def changeNodeStatus(x: Int, y: Int, new_status: Int): Puzzle = {
+    val old_node: Node = Grid(x)(y)
+    val new_node = old_node.copy(Status = new_status)
+    
+    val new_puzzle = updateHints(x, y)
+    
+    //val new_grid: Puzzle = Grid(x).update(y, new_node)
+    //Trenger ny grid, du gir den puzzle
+    
+    val new_grid: Array[Array[Node]] = this.Grid //Midlertidig for å forhindre krasj
+    Puzzle(new_puzzle.size_X, new_puzzle.size_Y, new_grid, new_puzzle.HintRow, new_puzzle.HintCol)
+  }
+  
+  def doesGridBreakRules(): Boolean = {
+    for (i <- HintCol) {
+      if (i < 0) {
+        return true
+      }
+    }
+    
+    for (j <- HintRow) {
+      if (j < 0) {
+        return true
+      }
+    }
+    false
+  }
 
 
 }//puzzle end

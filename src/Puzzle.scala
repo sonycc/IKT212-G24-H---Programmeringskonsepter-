@@ -20,7 +20,29 @@ case class Puzzle(size_X: Int,
     }
   }
 
-  // Method to check if cordinates are inside the puzzle grid
+  def linkGrid(): Unit = {
+    if(size_X == 1 && size_Y == 1){
+      return //Edge case for 1x1 matrix
+    }
+    for(X <- 0 until  size_X){
+      for(Y <- 0 until  size_Y){
+
+        //Link West
+        if (X != 0){
+          //Do link
+          Grid(Y)(X) = Grid(Y)(X).copy(West = Grid(Y)(X-1).East)
+        }
+
+        //Link South
+        if (Y != 0){
+          //Do link'
+          Grid(Y)(X) = Grid(Y)(X).copy(South = Grid(Y-1)(X).North)
+        }
+      }
+    }
+  }
+
+  // Method to check if cooordinates are inside the puzzle grid
   private def insideBounds(X: Int, Y: Int): Boolean = {
     (0 <= X && X < size_X && 0 <= Y && Y < size_Y)
   }
@@ -160,24 +182,7 @@ case class Puzzle(size_X: Int,
   
   
   
-  
-  
-  
-  
-  def BF_Loop(): Unit = {
-    val solved:Boolean = false;
-    while(!solved){
-      for (i <- Grid.indices) { // Loop over row indices
-        //check for hint == 0
-        for (j <- Grid(i).indices) { // Loop over column indices for each row
-          //check for hint == 0
-          val node = Grid(i)(j) // Access the element in the grid
-          //Solve node if possible
 
-        }
-      }
-    }
-  }
 
   def changeNodeStatus(x: Int, y: Int, new_status: Int): Puzzle = {
     val old_node: Node = Grid(x)(y)

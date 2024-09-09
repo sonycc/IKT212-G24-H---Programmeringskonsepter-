@@ -49,7 +49,13 @@ case class Node(
   }
 
   def solve(): (Node, Boolean, Byte) = { //Node to return, Boolean if something changed, Byte for the direction(s) that was changed.
-    if (Status == 3) { //already marked impossible
+    if (Status == 3){ // Already solved
+      if (Direction != 0){
+        return (this, false, 0)
+      }
+      //direction not set.
+    }
+    if (Status == 2) { //already marked impossible
       if (directionSum() == 0) { // result is 0
         return (this, false, 0)
       }

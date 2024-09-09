@@ -1,17 +1,17 @@
 case class Node(
                  Direction: Int = 0,
                  Status: Int = 0,
-                 North: Boolean = true,
-                 South: Boolean = true,
-                 East: Boolean = true,
-                 West: Boolean = true
+                 North: Int = 0,
+                 South: Int = 0,
+                 East: Int = 0,
+                 West: Int = 0
                ) {
 
   /*
     val Direction: Int = 0
     0- Null
-    1- veritkal
-    2- Horisontal
+    1- vertical
+    2- Horizontal
     3- NW
     4- NE
     5- SW
@@ -29,23 +29,30 @@ case class Node(
    */
 
   /*
-    val North: Boolean = true
-    val South: Boolean = true
-    val East: Boolean = true
-    val West: Boolean = true
-
-    True - Empty
-    False - Impossible
+    North, East, South, West
+    -1 - Impossible
+     0 - Empty
+     1 - Confirmed
    */
 
 
 
   def Print(): Unit = {
-    print(Direction)
+    Direction match
+      case 1 => print("║")
+      case 2 => print("═")
+      case 3 => print("╝")
+      case 4 => print("╚")
+      case 5 => print("╗")
+      case 6 => print("╔")
+      case _ =>
+        if (Status == 1) print("+")
+        else if (Status == 2) print ("x")
+        else print("_")
   }
 
   def directionSum(): Int = {
-    Seq(North, South, East, West).count(_ == true)
+    Seq(North, South, East, West).count(_ != -1)
   }
 
   def solve(): (Node, Boolean, Byte) = { //Node to return, Boolean if something changed, Byte for the direction(s) that was changed.
@@ -60,37 +67,37 @@ case class Node(
         return (this, false, 0)
       }
       else {
-        return (this.copy(North = false, South = false, East = false, West = false), true, 0)
+        return (this.copy(North = -1, South = -1, East = -1, West = -1), true, 0)
       }
     }
     else if (directionSum() == 1) { // result is 1
       //only 1 direction is left meaning the cell is impossible
-      return (this.copy(Status = 2, North = false, South = false, East = false, West = false), true, 0)
+      return (this.copy(Status = 2, North = -1, South = -1, East = -1, West = -1), true, 0)
     }
 
     else if (Status == 1){
       if (directionSum() == 2){
-        if (North && South) {
+        if (North == 1 && South == 1) {
           return (this.copy(Status = 3, Direction = 3), true, 0)
           // 1 Vertical
         }
-        else if (East && West) {
+        else if (East  == 1 && West  == 1) {
           return (this.copy(Status = 3, Direction = 2), true, 0)
           // 2 Horizontal
         }
-        else if (North && West) {
+        else if (North == 1 && West == 1) {
           return (this.copy(Status = 3, Direction = 3), true, 0)
           //3 NW
         }
-        else if (North && East) {
+        else if (North == 1 && East == 1) {
           return (this.copy(Status = 3, Direction = 4), true, 0)
           //4 NE
         }
-        else if (South && West) {
+        else if (South == 1 && West == 1) {
           return (this.copy(Status = 3, Direction = 5), true, 0)
           //5 SW
         }
-        else if (South && East) {
+        else if (South == 1 && East == 1) {
           return (this.copy(Status = 3, Direction = 6), true, 0)
           //6 SE
         }
@@ -114,8 +121,26 @@ case class Node(
   }
 
 
+  def markImpossible(): Node ={
+    this.copy(Status = 2, North = -1, South = -1, East = -1, West = -1)
+  }
+
+  def markPossible(): Node = {
+    this.copy(Status = 1)
+  }
+
+  def isUnSet(): Boolean = {
+    if (Status == 2 || Status == 4){
+      true
+    }
+    else{
+      false
+    }
+
+  }
+
   def threeWays(): Boolean = {
-    if (Seq(North, South, East, West).count(_ == true) == 3) {
+    if (directionSum() == 3) {
       true
     } else {
       false

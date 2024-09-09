@@ -56,24 +56,14 @@ case class Node(
       else {
         return (this.copy(North = false, South = false, East = false, West = false), true, 0)
       }
-
-
     }
-
-    else if (Seq(North, South, East, West).count(_ == true) == 1) { // result is 1
+    else if (directionSum() == 1) { // result is 1
       //only 1 direction is left meaning the cell is impossible
       return (this.copy(Status = 2, North = false, South = false, East = false, West = false), true, 0)
     }
-    else if (Status == 1) {
-      if (Seq(North, South, East, West).count(_ == true) == 2) { // result is 2
-        /*
-        If Confirmed and 2 directions
-        Find direction and mark such
-         */
 
-
-        val newStatus = 0
-
+    else if (Status == 1){
+      if (directionSum() == 2){
         if (North && South) {
           return (this.copy(Status = 3, Direction = 3), true, 0)
           // 1 Vertical
@@ -98,16 +88,23 @@ case class Node(
           return (this.copy(Status = 3, Direction = 6), true, 0)
           //6 SE
         }
-        else {
+        else
+        {
           throw IllegalStateException("sum of directions == 2 but no 2 directions found")
         }
+        return (this.copy(Status = 3), true, 0)
       }
       else {
-        //temp else
-        return (this.copy(), false, 0)
+        throw IllegalStateException("sum of directions == 2 but no 2 directions found")
       }
     }
 
+
+
+
+    else{ //All else fails
+      return (this, false, 0)
+    }
   }
 
 

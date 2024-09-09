@@ -22,24 +22,34 @@ case class Puzzle(size_X: Int,
 
   def linkGrid(): Unit = {
     if(size_X == 1 && size_Y == 1){
-      return //Edge case for 1x1 matrix
+      return; //Edge case for 1x1 matrix
     }
     for(X <- 0 until  size_X){
       for(Y <- 0 until  size_Y){
-
         //Link West
         if (X != 0){
           //Do link
-          Grid(Y)(X) = Grid(Y)(X).copy(West = Grid(Y)(X-1).East)
+          if(Grid(Y)(X).West == Grid(Y)(X-1).East || !Grid(Y)(X-1).East){ //False takes precedence
+            Grid(Y)(X) = Grid(Y)(X).copy(West = Grid(Y)(X - 1).East)
+          }
+          else if(!Grid(Y)(X).West){
+            Grid(Y)(X-1) = Grid(Y)(X-1).copy(East = Grid(Y)(X).West)
+          }
         }
 
         //Link South
         if (Y != 0){
           //Do link'
-          Grid(Y)(X) = Grid(Y)(X).copy(South = Grid(Y-1)(X).North)
+          if(Grid(Y)(X).South == Grid(Y-1)(X).North || !Grid(Y-1)(X).North) { //False takes precedence
+            Grid(Y)(X) = Grid(Y)(X).copy(South = Grid(Y - 1)(X).North)
+          }
+          else if(!Grid(Y)(X).South){
+            Grid(Y-1)(X) = Grid(Y-1)(X).copy(North = Grid(Y)(X).South)
+          }
         }
       }
     }
+    return;
   }
 
   // Method to check if cooordinates are inside the puzzle grid

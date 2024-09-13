@@ -16,7 +16,6 @@ enum NodeDirection:
 
 /**
  val Status: Int = 0
-
  0- Empty
  1- Confirmed
  2- Impossible

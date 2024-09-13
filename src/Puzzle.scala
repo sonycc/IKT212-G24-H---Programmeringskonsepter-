@@ -1,4 +1,4 @@
-import scala.util.boundary, boundary.break
+import scala.util.boundary
 
 case class Puzzle(size_X: Int,
                   size_Y: Int,
@@ -31,10 +31,10 @@ case class Puzzle(size_X: Int,
         //Link West
         if (X != 0){
           //Do link
-          if(Grid(Y)(X).West == Grid(Y)(X-1).East || Grid(Y)(X-1).East != -1){ //False takes precedence
+          if(Grid(Y)(X).West == Grid(Y)(X-1).East || Grid(Y)(X-1).East != Cardinal.Impossible){ //False takes precedence
             Grid(Y)(X) = Grid(Y)(X).copy(West = Grid(Y)(X - 1).East)
           }
-          else if(Grid(Y)(X).West != -1){
+          else if(Grid(Y)(X).West != Cardinal.Impossible){
             Grid(Y)(X-1) = Grid(Y)(X-1).copy(East = Grid(Y)(X).West)
           }
         }
@@ -42,16 +42,15 @@ case class Puzzle(size_X: Int,
         //Link South
         if (Y != 0){
           //Do link'
-          if(Grid(Y)(X).South == Grid(Y-1)(X).North || Grid(Y-1)(X).North != -1) { //False takes precedence
+          if(Grid(Y)(X).South == Grid(Y-1)(X).North || Grid(Y-1)(X).North != Cardinal.Impossible) { //False takes precedence
             Grid(Y)(X) = Grid(Y)(X).copy(South = Grid(Y - 1)(X).North)
           }
-          else if(Grid(Y)(X).South != -1){
+          else if(Grid(Y)(X).South != Cardinal.Impossible){
             Grid(Y-1)(X) = Grid(Y-1)(X).copy(North = Grid(Y)(X).South)
           }
         }
       }
     }
-    return;
   }
 
   // Method to check if cooordinates are inside the puzzle grid
@@ -146,13 +145,13 @@ case class Puzzle(size_X: Int,
 
         // Mark edges as impossible
         if (row == 0){
-          if (Grid(row)(col).North == 0){
-            Grid(row)(col) = Grid(row)(col).copy(North = -1)
+          if (Grid(row)(col).North == Cardinal.Empty){
+            Grid(row)(col) = Grid(row)(col).copy(North = Cardinal.Impossible)
           }
         }
         else if (row == size_Y-1){
-          if (Grid(row)(col).South == 0){
-            Grid(row)(col) = Grid(row)(col).copy(South = -1)
+          if (Grid(row)(col).South == Cardinal.Empty){
+            Grid(row)(col) = Grid(row)(col).copy(South = Cardinal.Impossible)
           }
         }
         else{
@@ -160,13 +159,13 @@ case class Puzzle(size_X: Int,
         }
 
         if (col == 0){
-          if (Grid(row)(col).West == 0){
-            Grid(row)(col) = Grid(row)(col).copy(West = -1)
+          if (Grid(row)(col).West == Cardinal.Empty){
+            Grid(row)(col) = Grid(row)(col).copy(West = Cardinal.Impossible)
           }
         }
         else if (col == size_X-1){
-          if(Grid(row)(col).East == 0){
-            Grid(row)(col) = Grid(row)(col).copy(East = -1)
+          if(Grid(row)(col).East == Cardinal.Empty){
+            Grid(row)(col) = Grid(row)(col).copy(East = Cardinal.Impossible)
           }
         }
         else{
@@ -196,11 +195,11 @@ case class Puzzle(size_X: Int,
 
 
   def nodeSum(nodes: Array[Node]): Int = {
-    nodes.count(node => node.Status == 1 || node.Status == 3)
+    nodes.count(node => node.Status == NodeStatus.Confirmed || node.Status == NodeStatus.Set)
   }
 
   def nodeNOTSum(nodes: Array[Node]): Int = {
-    nodes.count(node => node.Status == 2)
+    nodes.count(node => node.Status == NodeStatus.Impossible)
   }
 
   //Checks if a row can be completed with the given nodes
@@ -209,7 +208,7 @@ case class Puzzle(size_X: Int,
       if(nodeSum(getRow(row)) == HintRow(row)){
         //Mark all status == 0 -> Status = 2
         Grid(row).indices.foreach { i =>
-          if (Grid(row)(i).Status == 0) {
+          if (Grid(row)(i).Status == NodeStatus.Empty) {
             Grid(row)(i) = Grid(row)(i).markImpossible()
           }
         }
@@ -217,7 +216,7 @@ case class Puzzle(size_X: Int,
       else if(nodeNOTSum(getRow(row)) == (size_Y-HintRow(row))){
         //Mark all status == 0 -> Status = 1
         Grid(row).indices.foreach { i =>
-          if (Grid(row)(i).Status == 0) {
+          if (Grid(row)(i).Status == NodeStatus.Empty) {
             Grid(row)(i) = Grid(row)(i).markPossible()
           }
         }
@@ -230,7 +229,7 @@ case class Puzzle(size_X: Int,
       if(nodeSum(getCol(col)) == HintCol(col)){
         //Mark all status == 0 -> Status = 2
         for( row <- 0 until this.size_Y ){
-          if(Grid(row)(col).Status == 0){
+          if(Grid(row)(col).Status == NodeStatus.Empty){
             Grid(row)(col) = Grid(row)(col).markImpossible()
           }
         }
@@ -238,7 +237,7 @@ case class Puzzle(size_X: Int,
       else if(nodeNOTSum(getCol(col)) == (size_X-HintCol(col))){
         //Mark all status == 0 -> Status = 1
         for (row <- 0 until this.size_Y) {
-          if (Grid(row)(col).Status == 0) {
+          if (Grid(row)(col).Status == NodeStatus.Empty) {
             Grid(row)(col) = Grid(row)(col).markPossible()
           }
         }
@@ -247,15 +246,90 @@ case class Puzzle(size_X: Int,
   }
 
 
+/*
   def solveRowCols(): (Puzzle, Boolean) = {
     //Do the code that takes the solved rows and cols and returns a new puzzle
     //return true if something changed
 
-    (this, false)
+    var returnbool :Boolean = false
+
+    return (this.copy(Grid =
+      Grid.zipWithIndex.map{ case (row, rowIndex) =>
+        row.zipWithIndex.map { case (node, colIndex) =>
+          //  check if row is completed                                     Check if node empty
+          if( (nodeSum(getRow(row)) == HintRow(row)) &&                     (node.Status == NodeStatus.Empty)){
+            node.markImpossible()
+            returnbool = true
+          }
+          //        check if row is empty                                   Check if node empty
+          else if(  (nodeNOTSum(getRow(row)) == (size_Y-HintRow(row))) &&   (node.Status == NodeStatus.Empty)){
+            node.markPossible()
+            returnbool = true
+          }
+          //        check if col is completed                               Check if node empty
+          else if(  (nodeSum(getCol(col)) == HintCol(col)) &&               (node.Status == NodeStatus.Empty)){
+            node.markImpossible()
+            returnbool = true
+          }
+          //        check if col is empty                                   Check if node empty
+          else if(  (nodeNOTSum(getCol(col)) == (size_X-HintCol(col))) &&   (node.Status == NodeStatus.Empty)){
+            node.markPossible()
+            returnbool = true
+          }
+          else{
+            node
+          }
+        }
+      },
+      returnbool
+    )
+  }
+ */
+
+
+  def solveRowCols(): (Puzzle, Boolean) = {
+
+
+    // Helper func that handles each node based on its row and col index
+    def processNode(node: Node, row: Int, col: Int): (Node, Boolean) = {
+      if (node.Status == NodeStatus.Empty) {
+        val rowSum = nodeSum(getRow(row))
+        val colSum = nodeSum(getCol(col))
+        val rowHint = HintRow(row)
+        val colHint = HintCol(col)
+
+        val updatedNode = if (rowSum == rowHint || colSum == colHint) {
+          node.markImpossible()
+        } else if (nodeNOTSum(getRow(row)) == (size_Y - rowHint) || nodeNOTSum(getCol(col)) == (size_X - colHint)) {
+          node.markPossible()
+        } else {
+          node
+        }
+
+        (updatedNode, updatedNode != node)
+      } else {
+        (node, false)
+      }
+    }
+
+    // Transform the Grid and track if any nodes were updated
+    val (updatedGrid, anyChanged) = Grid.zipWithIndex.foldLeft((Array.ofDim[Node](Grid.length, Grid.head.length), false)) {
+      case ((accGrid, changed), (rowArray, rowIndex)) =>
+        val (updatedRowArray, rowChanged) = rowArray.zipWithIndex.foldLeft((Array.ofDim[Node](rowArray.length), changed)) {
+          case ((accRow, rowChanged), (node, colIndex)) =>
+            val (updatedNode, nodeChanged) = processNode(node, rowIndex, colIndex)
+            (accRow :+ updatedNode, rowChanged || nodeChanged)
+        }
+        accGrid(rowIndex) = updatedRowArray
+        (accGrid, rowChanged)
+    }
+
+    // Return the updated Puzzle and  cahngeFlag
+    (this.copy(Grid = updatedGrid), anyChanged)
   }
 
 
-  def changeNodeStatus(x: Int, y: Int, new_status: Int): Puzzle = {
+  def changeNodeStatus(x: Int, y: Int, new_status: NodeStatus): Puzzle = {
     if (HintRow(x) > 0 && HintCol(y) > 0) {
       val new_node = Grid(x)(y).copy(Status = new_status)
       val new_puzzle = updateHints(x, y)

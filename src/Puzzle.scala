@@ -131,9 +131,11 @@ case class Puzzle(size_X: Int,
 
       for (row <- Grid.indices) { // Loop over row indices
         if (HintRow(row) == 0){
+          println("found empty row")
           Grid(row).foreach( node => node.markImpossible())
         }
         else if(HintRow(row) == size_X ){
+          println("Found full row")
           Grid(row).foreach( node => node.markPossible())
         }
         else{
@@ -142,31 +144,19 @@ case class Puzzle(size_X: Int,
 
         for (col <- Grid(row).indices) { // Loop over column indice for each row indice
 
-          /* Redundant
-          //check for hint == 0//MAX
-          if (HintRow(row) == 0 || HintCol(col) == 0){
-            Grid(row)(col) = Grid(row)(col).markImpossible()
-          }
-          else if (HintRow(row) == size_Y || HintCol(col) == size_X){
-            Grid(row)(col) = Grid(row)(col).markPossible()
-          }
-          else{
-            //do nohting
-          }
-*/
           // Mark edges as impossible
           if (row == 0){
             if (Grid(row)(col).North == 0){
               Grid(row)(col) = Grid(row)(col).copy(North = -1)
             }
           }
-          else if (row == size_Y){
+          else if (row == size_Y-1){
             if (Grid(row)(col).South == 0){
               Grid(row)(col) = Grid(row)(col).copy(South = -1)
             }
           }
           else{
-            //do nothing
+            //not an edge
           }
 
           if (col == 0){
@@ -174,72 +164,14 @@ case class Puzzle(size_X: Int,
               Grid(row)(col) = Grid(row)(col).copy(West = -1)
             }
           }
-          else if (col == size_X){
+          else if (col == size_X-1){
             if(Grid(row)(col).East == 0){
               Grid(row)(col) = Grid(row)(col).copy(East = -1)
             }
           }
           else{
-            //do nothing
+            //not an edge
           }
-
-          /* redundant
-          //set all confirmed nodes leading and trailling nodes to possible
-          if(Grid(row)(col).Status == 3){
-            Grid(row)(col).Direction match {
-              case 1 => { //1- vertical
-                if (row != 0) {
-                  Grid(row-1)(col) = Grid(row-1)(col).copy(Status = 1)
-                }
-                if (row != size_Y) {
-                  Grid(row+1)(col) = Grid(row+1)(col).copy(Status = 1)
-                }
-
-              }
-              case 2 => { //2- Horizontal
-                if (col != 0){
-                  Grid(row)(col-1) = Grid(row)(col-1).copy(Status = 1)
-                }
-                if (col != size_X){
-                  Grid(row)(col+1) = Grid(row)(col+1).copy(Status = 1)
-                }
-              }
-              case 3 => { //3- NW
-                if(row != 0){
-                  Grid(row-1)(col) = Grid(row-1)(col).copy(Status = 1)
-                }
-                if(col != 0){
-                  Grid(row)(col-1) = Grid(row)(col-1).copy(Status = 1)
-                }
-              }
-              case 4 => { //4- NE
-                if(row != 0){
-                  Grid(row-1)(col) = Grid(row-1)(col).copy(Status = 1)
-                }
-                if(col != size_X){
-                  Grid(row)(col+1) = Grid(row)(col+1).copy(Status = 1)
-                }
-              }
-              case 5 => { //5- SW
-                if(row != size_Y){
-                  Grid(row+1)(col) = Grid(row+1)(col).copy(Status = 1)
-                }
-                if(col != 0){
-                  Grid(row)(col-1) = Grid(row)(col-1).copy(Status = 1)
-                }
-              }
-              case 6 => {//6- SE
-                if (row != size_Y) {
-                  Grid(row+1)(col) = Grid(row+1)(col).copy(Status = 1)
-                }
-                if (col != size_X) {
-                  Grid(row)(col+1) = Grid(row)(col+1).copy(Status = 1)
-                }
-              }
-              case _ => throw Exception("Node status was 'SET' but no direction found")
-            }
-          }
-          */
         }
       }
     }
@@ -333,40 +265,7 @@ case class Puzzle(size_X: Int,
       throw IllegalArgumentException("The row or column is already full. This should not be legal")
     }
   }
-
-  /*
-  def doesGridBreakRules(): Boolean = {
-    for (i <- HintCol) {
-      if (i < 0) {
-        return true
-      }
-    }
-
-    for (j <- HintRow) {
-      if (j < 0) {
-        return true
-      }
-    }
-    false
-  }
-
-   */
-
-  /*
-  def getOneNeighbour(x: Int, y: Int): (Int, Int) = {
-    if (Grid(x)(y).North && Grid(x-1)(y).Status == 0) {
-      (x-1, y)
-    } else if (Grid(x)(y).East && Grid(x)(y+1).Status == 0) {
-      (x, y+1)
-    } else if (Grid(x)(y).South && Grid(x+1)(y).Status == 0) {
-      (x+1, y)
-    } else if (Grid(x)(y).West && Grid(x)(y-1).Status == 0) {
-      (x, y-1)
-    } else {
-      (-1, -1)
-    }
-  }
-   */
+  
 
   def isSolved: Boolean = {
 
@@ -405,12 +304,12 @@ case class Puzzle(size_X: Int,
     }
     updatedTransposed.transpose // Transpose back to the original grid format
   }
-  
+
   def updateRowsAndColumns(puzzle: Puzzle): Puzzle = {
-  val puzzleWithUpdatedRows = processRows(puzzle) // First update rows
-  val fullyUpdatedPuzzle = processColumns(puzzleWithUpdatedRows) // Then update columns
-  fullyUpdatedPuzzle
-}
+    val puzzleWithUpdatedRows = processRows(puzzle) // First update rows
+    val fullyUpdatedPuzzle = processColumns(puzzleWithUpdatedRows) // Then update columns
+    fullyUpdatedPuzzle
+  }
 */
 
 }//puzzle end

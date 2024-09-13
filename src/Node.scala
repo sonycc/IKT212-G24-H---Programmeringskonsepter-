@@ -2,10 +2,10 @@ case class Node(
                  Direction: Int = 0,
                  Status: Int = 0,
                  North: Int = 0,
-                 South: Int = 0,
+                 West: Int = 0,
                  East: Int = 0,
-                 West: Int = 0
-               ) {
+                 South: Int = 0
+) {
 
   /*
     val Direction: Int = 0
@@ -35,6 +35,17 @@ case class Node(
      1 - Confirmed
    */
 
+  def debugPrint(): Unit = {
+    println("##DEBUG PRINT NODE##")
+    println(Direction)
+    println(Status)
+    println(North)
+    println(West)
+    println(East)
+    println(South)
+    println("##DEBUG PRINT DONE##")
+    println()
+  }
 
 
   def Print(): Unit = {
@@ -51,8 +62,22 @@ case class Node(
         else print("_")
   }
 
+  def anyDirectionConfirmed(): Boolean = {
+    Seq(North, South, East, West).exists(_ == 1)
+  }
+
   def directionSum(): Int = {
-    Seq(North, South, East, West).count(_ != -1)
+    println()
+    println("Direction summing")
+    println(North)
+    println(West)
+    println(East)
+    println(South)
+
+    val test = Seq(North, South, East, West).count(_ != -1)
+    print("directionSum = ")
+    println(test)
+    test
   }
 
   def solve(): (Node, Boolean, Byte) = { //Node to return, Boolean if something changed, Byte for the direction(s) that was changed.
@@ -77,27 +102,28 @@ case class Node(
 
     else if (Status == 1){
       if (directionSum() == 2){
-        if (North == 1 && South == 1) {
+        println("Status confirmed and only 2 directions")
+        if (North != -1 && South != -1) {
           return (this.copy(Status = 3, Direction = 3), true, 0)
           // 1 Vertical
         }
-        else if (East  == 1 && West  == 1) {
+        else if (East  != -1 && West  != -1) {
           return (this.copy(Status = 3, Direction = 2), true, 0)
           // 2 Horizontal
         }
-        else if (North == 1 && West == 1) {
+        else if (North != -1 && West != -1) {
           return (this.copy(Status = 3, Direction = 3), true, 0)
           //3 NW
         }
-        else if (North == 1 && East == 1) {
+        else if (North != -1 && East != -1) {
           return (this.copy(Status = 3, Direction = 4), true, 0)
           //4 NE
         }
-        else if (South == 1 && West == 1) {
+        else if (South != -1 && West != -1) {
           return (this.copy(Status = 3, Direction = 5), true, 0)
           //5 SW
         }
-        else if (South == 1 && East == 1) {
+        else if (South != -1 && East != -1) {
           return (this.copy(Status = 3, Direction = 6), true, 0)
           //6 SE
         }
@@ -105,16 +131,14 @@ case class Node(
         {
           throw IllegalStateException("sum of directions == 2 but no 2 directions found")
         }
-        return (this.copy(Status = 3), true, 0)
       }
       else {
-        throw IllegalStateException("sum of directions == 2 but no 2 directions found")
+        return (this,false, 0)
       }
     }
-
-
-
-
+    else if (anyDirectionConfirmed()){
+      return (this.copy(Status = 1), true, 0)
+    }
     else{ //All else fails
       return (this, false, 0)
     }

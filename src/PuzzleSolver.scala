@@ -19,17 +19,21 @@ import scala.annotation.tailrec
   println("Parser Done")
 
 
-  val newPuzzle = puzzle.updateHints(1,1)
+  println("##First run##");
+  puzzle.linkGrid()
+  puzzle.firstRun()
 
-  //newPuzzle.Print()
 
-  newPuzzle.firstRun()
-  solverLoop(newPuzzle)
+  println("##Starting solver##");
+  solverLoop(puzzle)
 
 }
 
+
 @tailrec
 def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
+
+  println(); println(); println(); println();
   val (new_puzzle, changed) = puzzle.solveEachNode()
   new_puzzle.Print()
 

@@ -83,7 +83,7 @@ case class Puzzle(size_X: Int,
     if (oldHintCol.length == size_X) {
       new Puzzle(size_X, size_Y, Grid, HintRow, oldHintCol)
     }
-     else {
+    else {
       throw new IllegalArgumentException("New hint column dimensions must match the puzzle size.")
     }
   }
@@ -91,7 +91,7 @@ case class Puzzle(size_X: Int,
   //Method to update the Col&Row hints
   def updateHints(X: Int, Y: Int): Puzzle = {
     if (insideBounds(X,Y)) {
-       return copy(
+      return copy(
         HintRow = HintRow.slice(0,X) ++ Array(HintRow(X)-1) ++ HintRow.slice(X+1,size_X),
         HintCol = HintCol.slice(0,Y) ++ Array(HintCol(Y)-1) ++ HintCol.slice(Y+1,size_Y))
     }
@@ -129,52 +129,52 @@ case class Puzzle(size_X: Int,
   //Function that does a lot of preliminary work
   def firstRun(): Unit = {
 
-      for (row <- Grid.indices) { // Loop over row indices
-        if (HintRow(row) == 0){
-          println("found empty row")
-          Grid(row).foreach( node => node.markImpossible())
+    for (row <- Grid.indices) { // Loop over row indices
+      if (HintRow(row) == 0){
+        println("found empty row")
+        Grid(row).foreach( node => node.markImpossible())
+      }
+      else if(HintRow(row) == size_X ){
+        println("Found full row")
+        Grid(row).foreach( node => node.markPossible())
+      }
+      else{
+        //do nothing
+      }
+
+      for (col <- Grid(row).indices) { // Loop over column indice for each row indice
+
+        // Mark edges as impossible
+        if (row == 0){
+          if (Grid(row)(col).North == 0){
+            Grid(row)(col) = Grid(row)(col).copy(North = -1)
+          }
         }
-        else if(HintRow(row) == size_X ){
-          println("Found full row")
-          Grid(row).foreach( node => node.markPossible())
+        else if (row == size_Y-1){
+          if (Grid(row)(col).South == 0){
+            Grid(row)(col) = Grid(row)(col).copy(South = -1)
+          }
         }
         else{
-          //do nothing
+          //not an edge
         }
 
-        for (col <- Grid(row).indices) { // Loop over column indice for each row indice
-
-          // Mark edges as impossible
-          if (row == 0){
-            if (Grid(row)(col).North == 0){
-              Grid(row)(col) = Grid(row)(col).copy(North = -1)
-            }
+        if (col == 0){
+          if (Grid(row)(col).West == 0){
+            Grid(row)(col) = Grid(row)(col).copy(West = -1)
           }
-          else if (row == size_Y-1){
-            if (Grid(row)(col).South == 0){
-              Grid(row)(col) = Grid(row)(col).copy(South = -1)
-            }
+        }
+        else if (col == size_X-1){
+          if(Grid(row)(col).East == 0){
+            Grid(row)(col) = Grid(row)(col).copy(East = -1)
           }
-          else{
-            //not an edge
-          }
-
-          if (col == 0){
-            if (Grid(row)(col).West == 0){
-              Grid(row)(col) = Grid(row)(col).copy(West = -1)
-            }
-          }
-          else if (col == size_X-1){
-            if(Grid(row)(col).East == 0){
-              Grid(row)(col) = Grid(row)(col).copy(East = -1)
-            }
-          }
-          else{
-            //not an edge
-          }
+        }
+        else{
+          //not an edge
         }
       }
     }
+  }
 
 
 
@@ -247,7 +247,7 @@ case class Puzzle(size_X: Int,
   }
 
 
-  def solverRowCols(): (Puzzle, Boolean) = {
+  def solveRowCols(): (Puzzle, Boolean) = {
     //Do the code that takes the solved rows and cols and returns a new puzzle
     //return true if something changed
 
@@ -265,7 +265,7 @@ case class Puzzle(size_X: Int,
       throw IllegalArgumentException("The row or column is already full. This should not be legal")
     }
   }
-  
+
 
   def isSolved: Boolean = {
 
@@ -290,8 +290,8 @@ case class Puzzle(size_X: Int,
   def invalidateFilledRows(rows: Array[Node], hintRows: Int): Array[Node] = {
     //if (nodeSum(nodes)){}
     if (nodeSum(rows) == hintRows) {
-    rows.map { node =>
-        if (node.Status == 0) node.copy(Status = 2) else node
+      rows.map { node =>
+        if (node.Status == NodeStatus.Empty) node.copy(Status = NodeStatus.Set) else node
       }
     } else rows
   }

@@ -34,7 +34,11 @@ import scala.annotation.tailrec
 def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
 
   println(); println(); println(); println();
-  val (new_puzzle, changed) = puzzle.solveEachNode()
+
+  val (new_puzzle, changed) = puzzle.solveRowCols()
+  if (!changed){
+    val (new_puzzle, changed) = puzzle.solveEachNode()
+  }
   new_puzzle.Print()
 
   if (changed) {

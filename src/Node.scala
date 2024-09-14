@@ -1,7 +1,5 @@
 /**
- val Direction: Int = 0
-
- 0- Null
+ 0- None
  1- vertical
  2- Horizontal
  3- NW
@@ -10,12 +8,11 @@
  6- SE
  */
 enum NodeDirection:
-  case Null, Vertical, Horizontal, NW, NE, SW, SE
+  case None, Vertical, Horizontal, NW, NE, SW, SE
 
 
 
 /**
- val Status: Int = 0
  0- Empty
  1- Confirmed
  2- Impossible
@@ -42,12 +39,12 @@ enum Cardinal:
  Instantiates a node class with default values set to be an empty node with no direction unless otherwise set
  */
 case class Node(
-                 Direction: NodeDirection = NodeDirection.Null,
+                 Direction: NodeDirection = NodeDirection.None,
                  Status: NodeStatus = NodeStatus.Empty,
                  North: Cardinal = Cardinal.Empty,
-                 South: Cardinal = Cardinal.Empty,
+                 West: Cardinal = Cardinal.Empty,
                  East: Cardinal = Cardinal.Empty,
-                 West: Cardinal = Cardinal.Empty
+                 South: Cardinal = Cardinal.Empty
                ) {
 
 
@@ -57,10 +54,10 @@ case class Node(
     println("##DEBUG PRINT NODE##")
     println(Direction)
     println(Status)
-    println(North)
-    println(West)
-    println(East)
-    println(South)
+    println(North.hashCode())
+    println(West.hashCode())
+    println(East.hashCode())
+    println(South.hashCode())
     println("##DEBUG PRINT DONE##")
     println()
   }
@@ -90,7 +87,7 @@ case class Node(
 
   def solve(): (Node, Boolean, Byte) = { //Node to return, Boolean if something changed, Byte for the direction(s) that was changed.
     if (Status == NodeStatus.Set){ // Already solved
-      if (NodeDirection != NodeDirection.Null){
+      if (NodeDirection != NodeDirection.None){
         return (this, false, 0)
       }
       //direction not set.
@@ -112,27 +109,27 @@ case class Node(
       if (directionSum() == 2){
         println("Status confirmed and only 2 directions")
         if (North != Cardinal.Impossible && South != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NW), true, 0)
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Vertical, North = Cardinal.Confirmed, South = Cardinal.Confirmed), true, 0)
           // 1 Vertical
         }
         else if (East  != Cardinal.Impossible && West  != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Horizontal), true, 0)
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Horizontal, West = Cardinal.Confirmed, East = Cardinal.Confirmed), true, 0)
           // 2 Horizontal
         }
         else if (North != Cardinal.Impossible && West != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NW), true, 0)
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NW, North = Cardinal.Confirmed, West = Cardinal.Confirmed), true, 0)
           //3 NW
         }
         else if (North != Cardinal.Impossible && East != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NE), true, 0)
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NE, North = Cardinal.Confirmed, East = Cardinal.Confirmed), true, 0)
           //4 NE
         }
         else if (South != Cardinal.Impossible && West != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SW), true, 0)
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SW, South = Cardinal.Confirmed, West = Cardinal.Confirmed), true, 0)
           //5 SW
         }
         else if (South != Cardinal.Impossible && East != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SE), true, 0)
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SE, South = Cardinal.Confirmed, East = Cardinal.Confirmed), true, 0)
           //6 SE
         }
         else

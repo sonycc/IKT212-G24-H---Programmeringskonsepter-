@@ -6,13 +6,11 @@ import scala.annotation.tailrec
   println("Hello world!")
 
 
-  // Define the Node case class
-  val node = new Node
-
 
   println("Parser:")
   val puzzle: Puzzle = parser()
   println("Parser done:")
+/*
 
   println("Parser printer:")
   puzzle.Print()
@@ -26,6 +24,29 @@ import scala.annotation.tailrec
 
   println("##Starting solver##");
   solverLoop(puzzle)
+ */
+
+
+
+  puzzle.linkGrid()
+  puzzle.firstRun()
+
+  println("2 nodes")
+  println(puzzle.Grid(1)(1))
+  println(puzzle.Grid(1)(2))
+
+  puzzle.Grid(1)(2) = puzzle.Grid(1)(2).copy(West = puzzle.Grid(1)(1).East)
+
+  println("Mark east as True")
+  puzzle.Grid(1)(1) = puzzle.Grid(1)(1).copy(East = Cardinal.Confirmed)
+  println(puzzle.Grid(1)(1))
+
+
+
+  println("solve node")
+  println(puzzle.Grid(1)(1))
+  println(puzzle.Grid(1)(2))
+
 
 }
 
@@ -49,6 +70,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
       return (new_puzzle, true)
     } else {
       println("Sadly it was not solved :|")
+      puzzle.debugPrint()
       (puzzle, false)
     }
   }

@@ -22,18 +22,6 @@ enum NodeStatus:
   case Empty, Confirmed, Impossible, Set
 
 
-/**
- North, East, South, West
-
- 0 - Empty
- 1 - Confirmed
- 2- Impossible
- */
-enum Cardinal:
-  case Empty, Confirmed, Impossible
-
-
-
 
 /**
  Instantiates a node class with default values set to be an empty node with no direction unless otherwise set
@@ -41,10 +29,10 @@ enum Cardinal:
 case class Node(
                  Direction: NodeDirection = NodeDirection.None,
                  Status: NodeStatus = NodeStatus.Empty,
-                 North: Cardinal = Cardinal.Empty,
-                 West: Cardinal = Cardinal.Empty,
-                 East: Cardinal = Cardinal.Empty,
-                 South: Cardinal = Cardinal.Empty
+                 North: Cardinal = new Cardinal,
+                 West: Cardinal = new Cardinal,
+                 East: Cardinal = new Cardinal,
+                 South: Cardinal = new Cardinal
                ) {
 
 
@@ -54,10 +42,10 @@ case class Node(
     println("##DEBUG PRINT NODE##")
     println(Direction)
     println(Status)
-    println(North.hashCode())
-    println(West.hashCode())
-    println(East.hashCode())
-    println(South.hashCode())
+    println(North.State)
+    println(West.State)
+    println(East.State)
+    println(South.State)
     println("##DEBUG PRINT DONE##")
     println()
   }
@@ -78,11 +66,11 @@ case class Node(
   }
 
   private def anyDirectionConfirmed(): Boolean = {
-    Seq(North, South, East, West).contains(Cardinal.Confirmed)
+    Seq(North.State, South.State, East.State, West.State).contains(CardinalStatus.Confirmed)
   }
 
   private def directionSum(): Int = {
-    Seq(North, South, East, West).count(_ != Cardinal.Impossible)
+    Seq(North.State, South.State, East.State, West.State).count(_ != CardinalStatus.Impossible)
   }
 
   def solve(): (Node, Boolean, Byte) = { //Node to return, Boolean if something changed, Byte for the direction(s) that was changed.
@@ -97,39 +85,52 @@ case class Node(
         return (this, false, 0)
       }
       else {
-        return (this.copy(North = Cardinal.Impossible, South = Cardinal.Impossible, East = Cardinal.Impossible, West = Cardinal.Impossible), true, 0)
+        return (this.markImpossible(), true, 0)
       }
     }
     else if (directionSum() == 1) { // result is 1
       //only 1 direction is left meaning the cell is impossible
-      return (this.copy(Status = NodeStatus.Impossible, North = Cardinal.Impossible, South = Cardinal.Impossible, East = Cardinal.Impossible, West = Cardinal.Impossible), true, 0)
+
+      return (this.markImpossible(), true, 0)
     }
 
     else if (Status == NodeStatus.Confirmed){
       if (directionSum() == 2){
         println("Status confirmed and only 2 directions")
-        if (North != Cardinal.Impossible && South != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Vertical, North = Cardinal.Confirmed, South = Cardinal.Confirmed), true, 0)
+        if (North != CardinalStatus.Impossible && South != CardinalStatus.Impossible) {
+          North.State = CardinalStatus.Confirmed
+          South.State = CardinalStatus.Confirmed
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Vertical), true, 0)
           // 1 Vertical
         }
-        else if (East  != Cardinal.Impossible && West  != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Horizontal, West = Cardinal.Confirmed, East = Cardinal.Confirmed), true, 0)
+        else if (East  != CardinalStatus.Impossible && West  != CardinalStatus.Impossible) {
+          West.State = CardinalStatus.Confirmed
+          East.State = CardinalStatus.Confirmed
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.Horizontal), true, 0)
           // 2 Horizontal
         }
-        else if (North != Cardinal.Impossible && West != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NW, North = Cardinal.Confirmed, West = Cardinal.Confirmed), true, 0)
+        else if (North != CardinalStatus.Impossible && West != CardinalStatus.Impossible) {
+          North.State = CardinalStatus.Confirmed
+          West.State = CardinalStatus.Confirmed
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NW), true, 0)
           //3 NW
         }
-        else if (North != Cardinal.Impossible && East != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NE, North = Cardinal.Confirmed, East = Cardinal.Confirmed), true, 0)
+        else if (North != CardinalStatus.Impossible && East != CardinalStatus.Impossible) {
+          North.State = CardinalStatus.Confirmed
+          East.State = CardinalStatus.Confirmed
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.NE), true, 0)
           //4 NE
         }
-        else if (South != Cardinal.Impossible && West != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SW, South = Cardinal.Confirmed, West = Cardinal.Confirmed), true, 0)
+        else if (South != CardinalStatus.Impossible && West != CardinalStatus.Impossible) {
+          South.State = CardinalStatus.Confirmed
+          West.State = CardinalStatus.Confirmed
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SW), true, 0)
           //5 SW
         }
-        else if (South != Cardinal.Impossible && East != Cardinal.Impossible) {
-          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SE, South = Cardinal.Confirmed, East = Cardinal.Confirmed), true, 0)
+        else if (South != CardinalStatus.Impossible && East != CardinalStatus.Impossible) {
+          South.State = CardinalStatus.Confirmed
+          East.State = CardinalStatus.Confirmed
+          return (this.copy(Status = NodeStatus.Set, Direction = NodeDirection.SE), true, 0)
           //6 SE
         }
         else
@@ -151,7 +152,11 @@ case class Node(
 
 
   def markImpossible(): Node ={
-    this.copy(Status = NodeStatus.Impossible, North = Cardinal.Impossible, South = Cardinal.Impossible, East = Cardinal.Impossible, West = Cardinal.Impossible)
+    North.State = CardinalStatus.Impossible
+    South.State = CardinalStatus.Impossible
+    East.State = CardinalStatus.Impossible
+    West.State = CardinalStatus.Impossible
+    this.copy(Status = NodeStatus.Impossible)
   }
 
   def markPossible(): Node = {
@@ -165,7 +170,6 @@ case class Node(
     else{
       false
     }
-
   }
 
   def threeWays(): Boolean = {

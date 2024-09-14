@@ -43,12 +43,12 @@ object PuzzleParser {
   def ConvertGridToNode(tmpGrid: Array[Array[String]]): Array[Array[Node]] = {
     tmpGrid.map(row => row.map(cell => {
       cell match {
-        case "║" => Node(Direction = NodeDirection.Vertical,    Status = NodeStatus.Set, North = Cardinal.Confirmed,  South = Cardinal.Confirmed,   East = Cardinal.Impossible, West = Cardinal.Impossible)
-        case "═" => Node(Direction = NodeDirection.Horizontal,  Status = NodeStatus.Set, North = Cardinal.Impossible, South = Cardinal.Impossible,  East = Cardinal.Confirmed,  West = Cardinal.Confirmed)
-        case "╝" => Node(Direction = NodeDirection.SW,          Status = NodeStatus.Set, North = Cardinal.Confirmed,  South = Cardinal.Impossible,  East = Cardinal.Impossible, West = Cardinal.Confirmed)
-        case "╚" => Node(Direction = NodeDirection.SE,          Status = NodeStatus.Set, North = Cardinal.Confirmed,  South = Cardinal.Impossible,  East = Cardinal.Confirmed,  West = Cardinal.Impossible)
-        case "╗" => Node(Direction = NodeDirection.NW,          Status = NodeStatus.Set, North = Cardinal.Impossible, South = Cardinal.Confirmed,   East = Cardinal.Impossible, West = Cardinal.Confirmed)
-        case "╔" => Node(Direction = NodeDirection.NE,          Status = NodeStatus.Set, North = Cardinal.Impossible, South = Cardinal.Confirmed,   East = Cardinal.Confirmed,  West = Cardinal.Impossible)
+        case "║" => Node(Direction = NodeDirection.Vertical,    Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed) ,  South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Impossible))
+        case "═" => Node(Direction = NodeDirection.Horizontal,  Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Confirmed))
+        case "╝" => Node(Direction = NodeDirection.SW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Confirmed))
+        case "╚" => Node(Direction = NodeDirection.SE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Impossible))
+        case "╗" => Node(Direction = NodeDirection.NW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Confirmed))
+        case "╔" => Node(Direction = NodeDirection.NE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Impossible))
         case "_" => Node()
         case _ =>
           throw new IllegalArgumentException(s"Unknown symbol: $cell")

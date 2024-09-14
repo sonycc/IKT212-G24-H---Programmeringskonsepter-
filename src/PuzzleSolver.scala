@@ -10,7 +10,7 @@ import scala.annotation.tailrec
   println("Parser:")
   val puzzle: Puzzle = parser()
   println("Parser done:")
-/*
+
 
   println("Parser printer:")
   puzzle.Print()
@@ -24,28 +24,26 @@ import scala.annotation.tailrec
 
   println("##Starting solver##");
   solverLoop(puzzle)
+
+
+/*
+
+  var (puzzle_1, changed) = puzzle.solveRowCols()
+  puzzle_1.Print()
+
+
+  var (puzzle_2, _) = puzzle_1.solveRowCols()
+
+  var (puzzle_3, _) = puzzle_2.solveRowCols()
+  puzzle_3.Print()
+
+  var (puzzle_4, _) = puzzle_3.solveRowCols()
+  puzzle_4.Print()
+
+  var (puzzle_5, _) = puzzle_4.solveEachNode()
+  puzzle_5.Print()
+
  */
-
-
-
-  puzzle.linkGrid()
-  puzzle.firstRun()
-
-  println("2 nodes")
-  println(puzzle.Grid(1)(1))
-  println(puzzle.Grid(1)(2))
-
-  puzzle.Grid(1)(2) = puzzle.Grid(1)(2).copy(West = puzzle.Grid(1)(1).East)
-
-  println("Mark east as True")
-  puzzle.Grid(1)(1) = puzzle.Grid(1)(1).copy(East = Cardinal.Confirmed)
-  println(puzzle.Grid(1)(1))
-
-
-
-  println("solve node")
-  println(puzzle.Grid(1)(1))
-  println(puzzle.Grid(1)(2))
 
 
 }
@@ -58,6 +56,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
 
   val (new_puzzle, changed) = puzzle.solveRowCols()
   if (!changed){
+    println("solve them nodes")
     val (new_puzzle, changed) = puzzle.solveEachNode()
   }
   new_puzzle.Print()
@@ -70,7 +69,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
       return (new_puzzle, true)
     } else {
       println("Sadly it was not solved :|")
-      puzzle.debugPrint()
+      //puzzle.debugPrint()
       (puzzle, false)
     }
   }

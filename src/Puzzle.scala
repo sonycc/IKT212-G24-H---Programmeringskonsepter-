@@ -57,10 +57,10 @@ case class Puzzle(size_X: Int,
         //Link West
         if (X != 0){
           //Do link
-          if(Grid(Y)(X).West == Grid(Y)(X-1).East || Grid(Y)(X-1).East != Cardinal.Impossible){ //False takes precedence
+          if(Grid(Y)(X).West.State == Grid(Y)(X-1).East.State || Grid(Y)(X-1).East.State != CardinalStatus.Impossible){ //False takes precedence
             Grid(Y)(X) = Grid(Y)(X).copy(West = Grid(Y)(X - 1).East)
           }
-          else if(Grid(Y)(X).West != Cardinal.Impossible){
+          else if(Grid(Y)(X).West.State != CardinalStatus.Impossible){
             Grid(Y)(X-1) = Grid(Y)(X-1).copy(East = Grid(Y)(X).West)
           }
         }
@@ -68,10 +68,10 @@ case class Puzzle(size_X: Int,
         //Link South
         if (Y != 0){
           //Do link'
-          if(Grid(Y)(X).South == Grid(Y-1)(X).North || Grid(Y-1)(X).North != Cardinal.Impossible) { //False takes precedence
+          if(Grid(Y)(X).South.State == Grid(Y-1)(X).North.State || Grid(Y-1)(X).North.State != CardinalStatus.Impossible) { //False takes precedence
             Grid(Y)(X) = Grid(Y)(X).copy(South = Grid(Y - 1)(X).North)
           }
-          else if(Grid(Y)(X).South != Cardinal.Impossible){
+          else if(Grid(Y)(X).South.State != CardinalStatus.Impossible){
             Grid(Y-1)(X) = Grid(Y-1)(X).copy(North = Grid(Y)(X).South)
           }
         }
@@ -171,13 +171,13 @@ case class Puzzle(size_X: Int,
 
         // Mark edges as impossible
         if (row == 0){
-          if (Grid(row)(col).North == Cardinal.Empty){
-            Grid(row)(col) = Grid(row)(col).copy(North = Cardinal.Impossible)
+          if (Grid(row)(col).North.State == CardinalStatus.Empty){
+            Grid(row)(col).North.State = CardinalStatus.Impossible
           }
         }
         else if (row == size_Y-1){
-          if (Grid(row)(col).South == Cardinal.Empty){
-            Grid(row)(col) = Grid(row)(col).copy(South = Cardinal.Impossible)
+          if (Grid(row)(col).South.State == CardinalStatus.Empty){
+            Grid(row)(col).South.State = CardinalStatus.Impossible
           }
         }
         else{
@@ -185,13 +185,13 @@ case class Puzzle(size_X: Int,
         }
 
         if (col == 0){
-          if (Grid(row)(col).West == Cardinal.Empty){
-            Grid(row)(col) = Grid(row)(col).copy(West = Cardinal.Impossible)
+          if (Grid(row)(col).West.State == CardinalStatus.Empty){
+            Grid(row)(col).West.State = CardinalStatus.Impossible
           }
         }
         else if (col == size_X-1){
-          if(Grid(row)(col).East == Cardinal.Empty){
-            Grid(row)(col) = Grid(row)(col).copy(East = Cardinal.Impossible)
+          if(Grid(row)(col).East.State == CardinalStatus.Empty){
+            Grid(row)(col).East.State = CardinalStatus.Impossible
           }
         }
         else{

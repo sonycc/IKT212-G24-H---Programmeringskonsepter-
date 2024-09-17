@@ -6,31 +6,59 @@ import scala.annotation.tailrec
   println("Hello world!")
 
 
-  // Define the Node case class
-  val node = new Node
-
 
   println("Parser:")
   val puzzle: Puzzle = parser()
   println("Parser done:")
+
 
   println("Parser printer:")
   puzzle.Print()
   println("Parser Done")
 
 
-  val newPuzzle = puzzle.updateHints(1,1)
+  println("##First run##");
+  puzzle.linkGrid()
+  puzzle.firstRun()
 
-  //newPuzzle.Print()
 
-  newPuzzle.firstRun()
-  solverLoop(newPuzzle)
+  println("##Starting solver##");
+  solverLoop(puzzle)
+
+
+/*
+
+  var (puzzle_1, changed) = puzzle.solveRowCols()
+  puzzle_1.Print()
+
+
+  var (puzzle_2, _) = puzzle_1.solveRowCols()
+
+  var (puzzle_3, _) = puzzle_2.solveRowCols()
+  puzzle_3.Print()
+
+  var (puzzle_4, _) = puzzle_3.solveRowCols()
+  puzzle_4.Print()
+
+  var (puzzle_5, _) = puzzle_4.solveEachNode()
+  puzzle_5.Print()
+
+ */
+
 
 }
 
+
 @tailrec
 def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
-  val (new_puzzle, changed) = puzzle.solveEachNode()
+
+  println(); println(); println(); println();
+
+  val (new_puzzle, changed) = puzzle.solveRowCols()
+  if (!changed){
+    println("solve them nodes")
+    val (new_puzzle, changed) = puzzle.solveEachNode()
+  }
   new_puzzle.Print()
 
   if (changed) {
@@ -41,6 +69,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
       return (new_puzzle, true)
     } else {
       println("Sadly it was not solved :|")
+      //puzzle.debugPrint()
       (puzzle, false)
     }
   }

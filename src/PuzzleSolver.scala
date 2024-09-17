@@ -54,14 +54,14 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
 
   println(); println(); println(); println();
 
-  val (new_puzzle, changed) = puzzle.solveRowCols()
-  if (!changed){
-    println("solve them nodes")
-    val (new_puzzle, changed) = puzzle.solveEachNode()
-  }
+
+  val (temp_puzzle, changed_1) = puzzle.solveRowCols()
+  val (new_puzzle, changed_2) = temp_puzzle.solveEachNode()
+
   new_puzzle.Print()
 
-  if (changed) {
+
+  if (changed_1 || changed_2) {
     solverLoop(new_puzzle)
   } else {
     if (new_puzzle.isSolved) {

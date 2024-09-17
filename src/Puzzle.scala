@@ -214,6 +214,8 @@ case class Puzzle(size_X: Int,
 
     // Combine all Boolean results with logical OR
     val finalBool = accumulatedBool.flatten.reduce(_ || _)
+    println("finalbool")
+    println(finalBool)
 
     // Return a new instance of Puzzle with the updated Grid and the combined Boolean result
     (this.copy(Grid = newGrid), finalBool)

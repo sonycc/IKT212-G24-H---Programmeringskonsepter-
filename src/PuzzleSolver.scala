@@ -23,8 +23,9 @@ import scala.annotation.tailrec
 
 
   println("##Starting solver##");
-  solverLoop(puzzle)
+  val puzzle_to_print = solverLoop(puzzle)
 
+  
 
 /*
 

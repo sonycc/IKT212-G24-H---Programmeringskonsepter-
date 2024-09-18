@@ -1,4 +1,4 @@
-import PuzzleParser.parser
+import PuzzleParser.{parser, writer}
 
 import scala.annotation.tailrec
 
@@ -71,6 +71,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
     } else {
       println("Sadly it was not solved :|")
       //puzzle.debugPrint()
+      writer(puzzle)
       (puzzle, false)
     }
   }

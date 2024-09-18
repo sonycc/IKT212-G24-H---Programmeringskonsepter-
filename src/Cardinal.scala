@@ -8,6 +8,6 @@
 enum CardinalStatus:
   case Empty, Confirmed, Impossible
 
-class Cardinal(
+case class Cardinal(
                 var State: CardinalStatus = CardinalStatus.Empty
               )

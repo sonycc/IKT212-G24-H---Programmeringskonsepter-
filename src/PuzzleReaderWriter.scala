@@ -1,5 +1,6 @@
 
 import scala.io.Source
+import java.io.{BufferedWriter, File, FileWriter}
 
 
 object PuzzleParser {
@@ -43,12 +44,13 @@ object PuzzleParser {
   def ConvertGridToNode(tmpGrid: Array[Array[String]]): Array[Array[Node]] = {
     tmpGrid.map(row => row.map(cell => {
       cell match {
+        //╝,╚,╗,╔
         case "║" => Node(Direction = NodeDirection.Vertical,    Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed) ,  South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Impossible))
         case "═" => Node(Direction = NodeDirection.Horizontal,  Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Confirmed))
-        case "╝" => Node(Direction = NodeDirection.SW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Confirmed))
-        case "╚" => Node(Direction = NodeDirection.SE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Impossible))
-        case "╗" => Node(Direction = NodeDirection.NW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Confirmed))
-        case "╔" => Node(Direction = NodeDirection.NE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Impossible))
+        case "╝" => Node(Direction = NodeDirection.NE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed), West = Cardinal(CardinalStatus.Impossible))
+        case "╚" => Node(Direction = NodeDirection.NW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Impossible),  West = Cardinal(CardinalStatus.Confirmed))
+        case "╗" => Node(Direction = NodeDirection.SE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Confirmed), West = Cardinal(CardinalStatus.Impossible))
+        case "╔" => Node(Direction = NodeDirection.SW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible),  West = Cardinal(CardinalStatus.Confirmed))
         case "_" => Node()
         case _ =>
           throw new IllegalArgumentException(s"Unknown symbol: $cell")
@@ -74,22 +76,68 @@ object PuzzleParser {
     puzzle
   }
 
-  /*
-    def ConvertFinishedToTXT(finishedGrid: Array[Array[Node]]): Array[Array[String]] = {
-      finishedGrid.map(row => row.map(cell => {
-        cell match {
-          case Node(Direction = 1, Status = 1, East = false, West = false) => "║"
-          case Node(Direction = 2, Status = 1, North = false, South = false) => "═"
-          case Node(Direction = 3, Status = 1, South = false, East = false) => "╝"
-          case Node(Direction = 4, Status = 1, South = false, West = false) => "╚"
-          case Node(Direction = 5, Status = 1, North = false, East = false) => "╗"
-          case Node(Direction = 6, Status = 1, North = false, West = false) => "╔"
-          case Node(Direction = 0, status = 2, North = false, South = false, East = false, West = false) => "_"
-        }
-      }))
-    }
 
-    def fileWriter(puzzle_solved: Array[Array[String]], filePath: String): Unit = {
+  def ConvertFinishedGridToTXT(finishedGrid: Array[Array[Node]]): Array[Array[String]] = {
+    finishedGrid.map(row => row.map(cell => {
+      cell match {
+        
+        case Node(NodeDirection.Vertical, NodeStatus.Set,
+        Cardinal(CardinalStatus.Confirmed),  // North
+        Cardinal(CardinalStatus.Impossible), // West
+        Cardinal(CardinalStatus.Impossible), // East
+        Cardinal(CardinalStatus.Confirmed))  // South
+        => "║"
+
+        case Node(NodeDirection.Horizontal, NodeStatus.Set,
+        Cardinal(CardinalStatus.Impossible), // North
+        Cardinal(CardinalStatus.Confirmed),  // West
+        Cardinal(CardinalStatus.Confirmed),  // East
+        Cardinal(CardinalStatus.Impossible)) // South
+        => "═"
+
+        case Node(NodeDirection.SW, NodeStatus.Set,
+        Cardinal(CardinalStatus.Confirmed),  // North
+        Cardinal(CardinalStatus.Confirmed),  // West
+        Cardinal(CardinalStatus.Impossible), // East
+        Cardinal(CardinalStatus.Impossible)) // South
+        => "╝"
+
+        case Node(NodeDirection.SE, NodeStatus.Set,
+        Cardinal(CardinalStatus.Confirmed),  // North
+        Cardinal(CardinalStatus.Impossible), // West
+        Cardinal(CardinalStatus.Confirmed),  // East
+        Cardinal(CardinalStatus.Impossible)) // South
+        => "╚"
+
+        case Node(NodeDirection.NW, NodeStatus.Set,
+        Cardinal(CardinalStatus.Impossible), // North
+        Cardinal(CardinalStatus.Confirmed),  // West
+        Cardinal(CardinalStatus.Impossible), // East
+        Cardinal(CardinalStatus.Confirmed))  // South
+        => "╗"
+
+        case Node(NodeDirection.NE, NodeStatus.Set,
+        Cardinal(CardinalStatus.Impossible), // North
+        Cardinal(CardinalStatus.Impossible), // West
+        Cardinal(CardinalStatus.Confirmed),  // East
+        Cardinal(CardinalStatus.Confirmed))  // South
+        => "╔"
+
+        case _ => "_"
+      }
+    }))
+  }
+
+  def formatPuzzle(grid_solved: Array[Array[String]], hintRow: Array[Int], hintCol: Array[Int]): Array[Array[String]] = {
+    val gridWithHintRow = grid_solved.zip(hintRow).map {case (row, hint) => row :+ hint.toString }
+    val puzzle_finished = Array(hintCol.map(_.toString)) ++ gridWithHintRow
+    puzzle_finished.foreach(row => println(row.mkString(" ")))
+
+    puzzle_finished
+  }
+
+
+  def fileWriter(puzzle_solved: Array[Array[String]], filePath: String): Unit = {
       val file = new File(filePath)
       val writer = new BufferedWriter(new FileWriter(file))
 
@@ -103,10 +151,11 @@ object PuzzleParser {
       }
     }
 
-    def writer(finishedGrid: Array[Array[Node]]): Unit = {
-      val puzzle_solved = ConvertFinishedToTXT(finishedGrid)
-      fileWriter = fileWriter(puzzle_solved, "puzzle_solved.txt")
+    def writer(puzzle: Puzzle): Unit = {
+      val grid_solved = ConvertFinishedGridToTXT(puzzle.Grid)
+      val puzzle_finished = formatPuzzle(grid_solved, puzzle.HintRow, puzzle.HintCol)
+      //filewriter = fileWriter(puzzle_finished, "puzzle_solved.txt")
     }
-  */
+
 
 }

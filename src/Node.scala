@@ -55,10 +55,10 @@ case class Node(
     Direction match
       case NodeDirection.Vertical => print("║")
       case NodeDirection.Horizontal => print("═")
-      case NodeDirection.NE => print("╝")
-      case NodeDirection.NW => print("╚")
-      case NodeDirection.SE => print("╗")
-      case NodeDirection.SW => print("╔")
+      case NodeDirection.NE => print("╚")
+      case NodeDirection.NW => print("╝")
+      case NodeDirection.SE => print("╔")
+      case NodeDirection.SW => print("╗")
       case _ =>
         if (Status == NodeStatus.Confirmed) print("+")
         else if (Status == NodeStatus.Impossible) print ("x")

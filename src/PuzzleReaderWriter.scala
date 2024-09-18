@@ -47,10 +47,10 @@ object PuzzleParser {
         //╝,╚,╗,╔
         case "║" => Node(Direction = NodeDirection.Vertical,    Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed) ,  South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible), West = Cardinal(CardinalStatus.Impossible))
         case "═" => Node(Direction = NodeDirection.Horizontal,  Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed),  West = Cardinal(CardinalStatus.Confirmed))
-        case "╝" => Node(Direction = NodeDirection.NE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed), West = Cardinal(CardinalStatus.Impossible))
-        case "╚" => Node(Direction = NodeDirection.NW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Impossible),  West = Cardinal(CardinalStatus.Confirmed))
-        case "╗" => Node(Direction = NodeDirection.SE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Confirmed), West = Cardinal(CardinalStatus.Impossible))
-        case "╔" => Node(Direction = NodeDirection.SW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible),  West = Cardinal(CardinalStatus.Confirmed))
+        case "╚" => Node(Direction = NodeDirection.NE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Confirmed), West = Cardinal(CardinalStatus.Impossible))
+        case "╝" => Node(Direction = NodeDirection.NW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Confirmed),  South = Cardinal(CardinalStatus.Impossible),  East = Cardinal(CardinalStatus.Impossible),  West = Cardinal(CardinalStatus.Confirmed))
+        case "╔" => Node(Direction = NodeDirection.SE,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Confirmed), West = Cardinal(CardinalStatus.Impossible))
+        case "╗" => Node(Direction = NodeDirection.SW,          Status = NodeStatus.Set, North = Cardinal(CardinalStatus.Impossible), South = Cardinal(CardinalStatus.Confirmed),   East = Cardinal(CardinalStatus.Impossible),  West = Cardinal(CardinalStatus.Confirmed))
         case "_" => Node()
         case _ =>
           throw new IllegalArgumentException(s"Unknown symbol: $cell")
@@ -95,31 +95,31 @@ object PuzzleParser {
         Cardinal(CardinalStatus.Impossible)) // South
         => "═"
 
-        case Node(NodeDirection.SW, NodeStatus.Set,
+        case Node(NodeDirection.NW, NodeStatus.Set,
         Cardinal(CardinalStatus.Confirmed),  // North
-        Cardinal(CardinalStatus.Impossible),  // West
-        Cardinal(CardinalStatus.Confirmed), // East
+        Cardinal(CardinalStatus.Confirmed),  // West
+        Cardinal(CardinalStatus.Impossible), // East
         Cardinal(CardinalStatus.Impossible)) // South
         => "╝"
 
-        case Node(NodeDirection.SE, NodeStatus.Set,
+        case Node(NodeDirection.NE, NodeStatus.Set,
         Cardinal(CardinalStatus.Confirmed),  // North
-        Cardinal(CardinalStatus.Confirmed), // West
-        Cardinal(CardinalStatus.Impossible),  // East
+        Cardinal(CardinalStatus.Impossible), // West
+        Cardinal(CardinalStatus.Confirmed),  // East
         Cardinal(CardinalStatus.Impossible)) // South
         => "╚"
 
-        case Node(NodeDirection.NW, NodeStatus.Set,
+        case Node(NodeDirection.SW, NodeStatus.Set,
         Cardinal(CardinalStatus.Impossible), // North
-        Cardinal(CardinalStatus.Impossible),  // West
-        Cardinal(CardinalStatus.Confirmed), // East
+        Cardinal(CardinalStatus.Confirmed),  // West
+        Cardinal(CardinalStatus.Impossible), // East
         Cardinal(CardinalStatus.Confirmed))  // South
         => "╗"
 
-        case Node(NodeDirection.NE, NodeStatus.Set,
+        case Node(NodeDirection.SE, NodeStatus.Set,
         Cardinal(CardinalStatus.Impossible), // North
-        Cardinal(CardinalStatus.Confirmed), // West
-        Cardinal(CardinalStatus.Impossible),  // East
+        Cardinal(CardinalStatus.Impossible), // West
+        Cardinal(CardinalStatus.Confirmed),  // East
         Cardinal(CardinalStatus.Confirmed))  // South
         => "╔"
 

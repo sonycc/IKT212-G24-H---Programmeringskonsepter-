@@ -97,29 +97,29 @@ object PuzzleParser {
 
         case Node(NodeDirection.SW, NodeStatus.Set,
         Cardinal(CardinalStatus.Confirmed),  // North
-        Cardinal(CardinalStatus.Confirmed),  // West
-        Cardinal(CardinalStatus.Impossible), // East
+        Cardinal(CardinalStatus.Impossible),  // West
+        Cardinal(CardinalStatus.Confirmed), // East
         Cardinal(CardinalStatus.Impossible)) // South
         => "╝"
 
         case Node(NodeDirection.SE, NodeStatus.Set,
         Cardinal(CardinalStatus.Confirmed),  // North
-        Cardinal(CardinalStatus.Impossible), // West
-        Cardinal(CardinalStatus.Confirmed),  // East
+        Cardinal(CardinalStatus.Confirmed), // West
+        Cardinal(CardinalStatus.Impossible),  // East
         Cardinal(CardinalStatus.Impossible)) // South
         => "╚"
 
         case Node(NodeDirection.NW, NodeStatus.Set,
         Cardinal(CardinalStatus.Impossible), // North
-        Cardinal(CardinalStatus.Confirmed),  // West
-        Cardinal(CardinalStatus.Impossible), // East
+        Cardinal(CardinalStatus.Impossible),  // West
+        Cardinal(CardinalStatus.Confirmed), // East
         Cardinal(CardinalStatus.Confirmed))  // South
         => "╗"
 
         case Node(NodeDirection.NE, NodeStatus.Set,
         Cardinal(CardinalStatus.Impossible), // North
-        Cardinal(CardinalStatus.Impossible), // West
-        Cardinal(CardinalStatus.Confirmed),  // East
+        Cardinal(CardinalStatus.Confirmed), // West
+        Cardinal(CardinalStatus.Impossible),  // East
         Cardinal(CardinalStatus.Confirmed))  // South
         => "╔"
 

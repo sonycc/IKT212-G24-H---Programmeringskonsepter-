@@ -1,3 +1,5 @@
+import CardinalStatus.Confirmed
+
 import scala.util.boundary
 
 case class Puzzle(size_X: Int,
@@ -52,32 +54,78 @@ case class Puzzle(size_X: Int,
     if(size_X == 1 && size_Y == 1){
       return; //Edge case for 1x1 matrix
     }
-    for(X <- 0 until  size_X){
-      for(Y <- 0 until  size_Y){
+    for(Y <- 0 until  size_Y){
+      for(X <- 0 until  size_X){
+        //println(s"linking $X, $Y")
         //Link West
         if (X != 0){
           //Do link
-          if(Grid(Y)(X).West.State == Grid(Y)(X-1).East.State || Grid(Y)(X-1).East.State != CardinalStatus.Impossible){ //False takes precedence
+          if(Grid(Y)(X).West.State == Grid(Y)(X-1).East.State || Grid(Y)(X-1).East.State != CardinalStatus.Empty){ //False takes precedence
             Grid(Y)(X) = Grid(Y)(X).copy(West = Grid(Y)(X - 1).East)
+            //println(s"West link in $X, $Y ")
           }
-          else if(Grid(Y)(X).West.State != CardinalStatus.Impossible){
+          else {
             Grid(Y)(X-1) = Grid(Y)(X-1).copy(East = Grid(Y)(X).West)
+            //println(s"East link in $X, $Y ")
           }
+
         }
 
         //Link South
         if (Y != 0){
-          //Do link'
-          if(Grid(Y)(X).South.State == Grid(Y-1)(X).North.State || Grid(Y-1)(X).North.State != CardinalStatus.Impossible) { //False takes precedence
-            Grid(Y)(X) = Grid(Y)(X).copy(South = Grid(Y - 1)(X).North)
+          //Do link
+          if(Grid(Y)(X).South.State == Grid(Y-1)(X).North.State || Grid(Y-1)(X).North.State != CardinalStatus.Empty) { //False takes precedence
+            Grid(Y)(X) = Grid(Y)(X).copy(North = Grid(Y - 1)(X).South)
+            //println(s"South link in $X, $Y ")
           }
-          else if(Grid(Y)(X).South.State != CardinalStatus.Impossible){
-            Grid(Y-1)(X) = Grid(Y-1)(X).copy(North = Grid(Y)(X).South)
+          else {
+            Grid(Y-1)(X) = Grid(Y-1)(X).copy(South = Grid(Y)(X).North)
+            //println(s"North link in $X, $Y ")
           }
+
         }
       }
     }
   }
+
+  //Debug printer for checking link problems
+  def checklinkGrid(): Unit = {
+    if (size_X == 1 && size_Y == 1) {
+      return; //Edge case for 1x1 matrix
+    }
+    for (Y <- 0 until size_Y) {
+      for (X <- 0 until size_X) {
+        println(s"Cheking $X, $Y")
+        //Link West
+        if (X != 0) {
+          //Do link
+          if (Grid(Y)(X).West.hashCode() == Grid(Y)(X - 1).East.hashCode()) { //False takes precedence
+            println(s"West link in $X, $Y ")
+          }
+        }
+        if (X != size_X) {
+          //Do link
+          if (Grid(Y)(X).East.hashCode() == Grid(Y)(X + 1).West.hashCode()) { //False takes precedence
+            println(s"West link in $X, $Y ")
+          }
+        }
+        if (Y != 0) {
+          //Do link
+          if (Grid(Y)(X).North.hashCode() == Grid(Y)(X - 1).South.hashCode()) { //False takes precedence
+            println(s"West link in $X, $Y ")
+          }
+        }
+        if (Y != size_Y) {
+          //Do link
+          if (Grid(Y)(X).South.hashCode() == Grid(Y)(X + 1).North.hashCode()) { //False takes precedence
+            println(s"West link in $X, $Y ")
+          }
+        }
+
+      }
+    }
+  }
+
 
   // Method to check if cooordinates are inside the puzzle grid
   def insideBounds(X: Int, Y: Int): Boolean = {
@@ -151,57 +199,31 @@ case class Puzzle(size_X: Int,
     Grid(Y)(X)
   }
 
-  //Function that does a lot of preliminary work
-  def firstRun(): Unit = {
-
-    for (row <- Grid.indices) { // Loop over row indices
-      if (HintRow(row) == 0){
-        println("found empty row")
-        Grid(row).foreach( node => node.markImpossible())
-      }
-      else if(HintRow(row) == size_X ){
-        println("Found full row")
-        Grid(row).foreach( node => node.markPossible())
-      }
-      else{
-        //do nothing
-      }
-
-      for (col <- Grid(row).indices) { // Loop over column indice for each row indice
-
-        // Mark edges as impossible
-        if (row == 0){
-          if (Grid(row)(col).North.State == CardinalStatus.Empty){
-            Grid(row)(col).North.State = CardinalStatus.Impossible
-          }
+  //Function that Trims all edges
+  def firstRun(): (Puzzle) = {
+    val (newGrid) = Grid.zipWithIndex.map { case (row, rowIndex) =>
+      row.zipWithIndex.map { case (node, colIndex) =>
+        // Check if the node is on the edge
+        if (rowIndex == 0 && node.North.State != CardinalStatus.Confirmed) { //TOP
+            node.North.State = CardinalStatus.Impossible
         }
-        else if (row == size_Y-1){
-          if (Grid(row)(col).South.State == CardinalStatus.Empty){
-            Grid(row)(col).South.State = CardinalStatus.Impossible
-          }
+        if (rowIndex == size_Y-1 && node.South.State != CardinalStatus.Confirmed){ //BOT
+          node.South.State = CardinalStatus.Impossible
         }
-        else{
-          //not an edge
+        if (colIndex == 0 && node.West.State != CardinalStatus.Confirmed ) { //LEFT
+          node.West.State = CardinalStatus.Impossible
+        }
+        if (colIndex == size_X-1 && node.East.State != CardinalStatus.Confirmed){ //RIGHT
+          node.East.State = CardinalStatus.Impossible
         }
 
-        if (col == 0){
-          if (Grid(row)(col).West.State == CardinalStatus.Empty){
-            Grid(row)(col).West.State = CardinalStatus.Impossible
-          }
-        }
-        else if (col == size_X-1){
-          if(Grid(row)(col).East.State == CardinalStatus.Empty){
-            Grid(row)(col).East.State = CardinalStatus.Impossible
-          }
-        }
-        else{
-          //not an edge
-        }
+        val newNode = node.copy()
+        newNode
       }
     }
+
+    this.copy(Grid = newGrid) // return puzzle with new grid
   }
-
-
 
 
   def solveEachNode(): (Puzzle, Boolean) = {
@@ -268,6 +290,43 @@ case class Puzzle(size_X: Int,
     }
 
     (this.copy(Grid = new_Grid), returnbool)
+  }
+
+
+
+  def loopFinder(X: Int, Y: Int): (Boolean, Int, Int) = {
+    if(Grid(X)(Y).South.State == Confirmed){
+      (true,X+1,Y)
+    }
+    else if (Grid(X)(Y).East.State == Confirmed){
+      (true,X,Y+1)
+    }
+    else{
+      (false, 0, 0)
+    }
+  }
+  def loopFinder(): Unit = {
+    val statusMap: Array[Array[NodeStatus]] = Grid.map(_.map(_.Status))
+    val loopMap: Array[Array[Int]] = Array.ofDim[Int](size_X, size_Y)
+
+    var loopCounter: Int = 1;
+
+
+    var cursor_x_cords: Int = 0;
+    var cursor_y_cords: Int = 0;
+
+    for (x <- 0 until size_X){
+      for(y <- 0 until size_Y){
+        if(loopMap(x)(y) != 0){
+          if (statusMap(x)(y) == NodeStatus.Empty || statusMap(x)(y) == NodeStatus.Impossible) {
+            loopMap(x)(y) = 0
+          }
+          else {
+
+          }
+        }
+      }
+    }
   }
 
 

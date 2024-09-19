@@ -18,33 +18,38 @@ import scala.annotation.tailrec
 
 
   println("##First run##");
-  puzzle.linkGrid()
+
   puzzle.firstRun()
+  puzzle.linkGrid()
+
 
 
   println("##Starting solver##");
-  val puzzle_to_print = solverLoop(puzzle)
-
-  
-
-/*
-
-  var (puzzle_1, changed) = puzzle.solveRowCols()
-  puzzle_1.Print()
+  val (puzzle_to_print, _) = solverLoop(puzzle)
 
 
-  var (puzzle_2, _) = puzzle_1.solveRowCols()
 
-  var (puzzle_3, _) = puzzle_2.solveRowCols()
-  puzzle_3.Print()
 
-  var (puzzle_4, _) = puzzle_3.solveRowCols()
-  puzzle_4.Print()
 
-  var (puzzle_5, _) = puzzle_4.solveEachNode()
-  puzzle_5.Print()
 
- */
+  /*
+
+    var (puzzle_1, changed) = puzzle.solveRowCols()
+    puzzle_1.Print()
+
+
+    var (puzzle_2, _) = puzzle_1.solveRowCols()
+
+    var (puzzle_3, _) = puzzle_2.solveRowCols()
+    puzzle_3.Print()
+
+    var (puzzle_4, _) = puzzle_3.solveRowCols()
+    puzzle_4.Print()
+
+    var (puzzle_5, _) = puzzle_4.solveEachNode()
+    puzzle_5.Print()
+
+   */
 
 
 }
@@ -62,6 +67,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   new_puzzle.Print()
 
 
+
   if (changed_1 || changed_2) {
     solverLoop(new_puzzle)
   } else {
@@ -69,6 +75,11 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
       println("The puzzle is solved!! Wohoo!")
       return (new_puzzle, true)
     } else {
+      println("Node at (3, 1):")
+      println(f"North: ${new_puzzle.Grid(3)(1).North}")
+      println(f"East: ${new_puzzle.Grid(3)(1).East}")
+      println(f"South: ${new_puzzle.Grid(3)(1).South}")
+      println(f"West: ${new_puzzle.Grid(3)(1).West}")
       println("Sadly it was not solved :|")
       //puzzle.debugPrint()
       writer(puzzle)

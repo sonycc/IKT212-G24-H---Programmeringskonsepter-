@@ -11,6 +11,10 @@ import scala.annotation.tailrec
   val puzzle: Puzzle = parser()
   println("Parser done:")
 
+  puzzle.Grid(36)(1).debugPrint()
+
+  puzzle.linkGrid()
+
 
   println("Parser printer:")
   puzzle.Print()
@@ -18,9 +22,8 @@ import scala.annotation.tailrec
 
 
   println("##First run##");
-
   puzzle.firstRun()
-  puzzle.linkGrid()
+  puzzle.Print()
 
 
 
@@ -28,6 +31,10 @@ import scala.annotation.tailrec
   val (puzzle_to_print, _) = solverLoop(puzzle)
 
 
+  puzzle_to_print.Print()
+
+
+  puzzle_to_print.Grid(36)(1).debugPrint() //why does north get set to empty
 
 
 
@@ -61,25 +68,21 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   println(); println(); println(); println();
 
 
-  val (temp_puzzle, changed_1) = puzzle.solveRowCols()
-  val (new_puzzle, changed_2) = temp_puzzle.solveEachNode()
+  val (rowcol_puzzle, changed_1) = puzzle.solveRowCols()
+  val (node_puzzle, changed_2) = rowcol_puzzle.solveEachNode()
+  val (changed_3) = node_puzzle.loopFinder()
 
-  new_puzzle.Print()
+  node_puzzle.Print()
 
 
 
   if (changed_1 || changed_2) {
-    solverLoop(new_puzzle)
+    solverLoop(node_puzzle)
   } else {
-    if (new_puzzle.isSolved) {
+    if (node_puzzle.isSolved) {
       println("The puzzle is solved!! Wohoo!")
-      return (new_puzzle, true)
+      return (node_puzzle, true)
     } else {
-      println("Node at (3, 1):")
-      println(f"North: ${new_puzzle.Grid(3)(1).North}")
-      println(f"East: ${new_puzzle.Grid(3)(1).East}")
-      println(f"South: ${new_puzzle.Grid(3)(1).South}")
-      println(f"West: ${new_puzzle.Grid(3)(1).West}")
       println("Sadly it was not solved :|")
       //puzzle.debugPrint()
       writer(puzzle)

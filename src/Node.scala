@@ -47,12 +47,12 @@ case class Node(
 
   def debugPrint(): Unit = {
     println("##DEBUG PRINT NODE##")
-    println(Direction)
-    println(Status)
-    println(North.State)
-    println(West.State)
-    println(East.State)
-    println(South.State)
+    println(s"Direction:$Direction")
+    println(s"Status:   $Status")
+    println(s"North:    ${North.State}")
+    println(s"West:     ${West.State}")
+    println(s"East:     ${East.State}")
+    println(s"South:    ${South.State}")
     println("##DEBUG PRINT DONE##")
     println()
   }
@@ -80,7 +80,7 @@ case class Node(
     Seq(North.State, South.State, East.State, West.State).count(_ != CardinalStatus.Impossible)
   }
 
-  private def confirmedDirectionSum(): Int = {
+  def confirmedDirectionSum(): Int = {
     Seq(North.State, South.State, East.State, West.State).count(_ == CardinalStatus.Confirmed)
   }
 

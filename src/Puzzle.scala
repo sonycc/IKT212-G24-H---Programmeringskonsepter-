@@ -1,5 +1,6 @@
-import CardinalStatus.Confirmed
+import CardinalStatus.{Confirmed, Impossible}
 
+import scala.annotation.tailrec
 import scala.util.boundary
 
 case class Puzzle(size_X: Int,
@@ -294,39 +295,96 @@ case class Puzzle(size_X: Int,
 
 
 
-  def loopFinder(X: Int, Y: Int): (Boolean, Int, Int) = {
-    if(Grid(X)(Y).South.State == Confirmed){
-      (true,X+1,Y)
-    }
-    else if (Grid(X)(Y).East.State == Confirmed){
-      (true,X,Y+1)
-    }
-    else{
-      (false, 0, 0)
-    }
-  }
-  def loopFinder(): Unit = {
+
+  def loopFinder(): Boolean = {
+
+    var changed: Boolean = false
+
     val statusMap: Array[Array[NodeStatus]] = Grid.map(_.map(_.Status))
     val loopMap: Array[Array[Int]] = Array.ofDim[Int](size_X, size_Y)
 
     var loopCounter: Int = 1;
 
 
+    //There were options here to make it @tailrec but they either add lists or stacks which just obfuscate the operational flow.
+    def loopFinderStep(x: Int, y: Int, Dir: Int): Unit = {
+
+      if (insideBounds(y, x) && loopMap(x)(y) == 0){
+        loopMap(x)(y) = loopCounter //Set current node to have the current loop ID that is being looked at.
+
+
+        if (Grid(x)(y).North.State == CardinalStatus.Confirmed && Dir != 3) {
+          loopFinderStep(x - 1, y, 1)
+        }
+        if (Grid(x)(y).East.State == CardinalStatus.Confirmed && Dir != 4) {
+          loopFinderStep(x, y + 1, 2)
+        }
+        if (Grid(x)(y).South.State == CardinalStatus.Confirmed && Dir != 1) {
+          loopFinderStep(x + 1, y, 3)
+        }
+        if (Grid(x)(y).West.State == CardinalStatus.Confirmed && Dir != 2) {
+          loopFinderStep(x, y - 1, 4)
+        }
+      }
+    }
+
     var cursor_x_cords: Int = 0;
     var cursor_y_cords: Int = 0;
+    var foundNode: Boolean = true;
+
 
     for (x <- 0 until size_X){
       for(y <- 0 until size_Y){
-        if(loopMap(x)(y) != 0){
+        if(loopMap(x)(y) == 0){
           if (statusMap(x)(y) == NodeStatus.Empty || statusMap(x)(y) == NodeStatus.Impossible) {
-            loopMap(x)(y) = 0
+            loopMap(x)(y) = -1
           }
-          else {
-
+          else{
+            loopFinderStep(x, y, 0)
+            loopCounter += 1; // increase the loop ID counter
           }
         }
       }
     }
+    //println("Printing Loop IDs")
+    //loopMap.foreach(row => println(row.mkString(" ")))
+
+
+    //println(s"prelooper ${Grid(1)(3).East.State}")
+
+    for (x <- 0 until size_X) {
+      for (y <- 0 until size_Y) {
+        if(loopMap(x)(y) != -1){
+          if (Grid(x)(y).North.State == CardinalStatus.Empty && x != 0) {
+            if(loopMap(x)(y) == loopMap(x-1)(y)){
+              Grid(x)(y).North.State = Impossible
+              changed = true
+            }
+          }
+          if (Grid(x)(y).East.State == CardinalStatus.Empty && y != size_X) {
+            if(loopMap(x)(y) == loopMap(x)( y + 1)){
+              Grid(x)(y).East.State = Impossible
+              changed = true
+            }
+          }
+          if (Grid(x)(y).South.State == CardinalStatus.Empty && x != size_Y) {
+            if(loopMap(x)(y) == loopMap(x + 1)( y)){
+              Grid(x)(y).South.State = Impossible
+              changed = true
+            }
+          }
+          if (Grid(x)(y).West.State == CardinalStatus.Empty && y != 0) {
+            if(loopMap(x)(y) == loopMap(x)( y - 1)){
+              Grid(x)(y).West.State = Impossible
+              changed = true
+            }
+          }
+        }
+      }
+    }
+
+    //println(s"postlooper ${Grid(1)(3).East.State}")
+    changed
   }
 
 

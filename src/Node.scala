@@ -180,7 +180,7 @@ case class Node(
   }
 
   def isUnSet(): Boolean = {
-    if (Status == NodeStatus.Confirmed || Status == NodeStatus.Empty){
+    if (Status == NodeStatus.Set || Status == NodeStatus.Impossible){
       true
     }
     else{

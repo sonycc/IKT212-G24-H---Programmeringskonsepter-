@@ -11,7 +11,7 @@ import scala.annotation.tailrec
   val puzzle: Puzzle = parser()
   println("Parser done:")
 
-  puzzle.Grid(36)(1).debugPrint()
+  //puzzle.Grid(36)(1).debugPrint()
 
   puzzle.linkGrid()
 
@@ -34,7 +34,7 @@ import scala.annotation.tailrec
   puzzle_to_print.Print()
 
 
-  puzzle_to_print.Grid(36)(1).debugPrint() //why does north get set to empty
+  //puzzle_to_print.Grid(36)(1).debugPrint() //why does north get set to empty
 
 
 
@@ -71,6 +71,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   val (rowcol_puzzle, changed_1) = puzzle.solveRowCols()
   val (node_puzzle, changed_2) = rowcol_puzzle.solveEachNode()
   val (changed_3) = node_puzzle.loopFinder()
+  node_puzzle.findAndEnclose()
 
   node_puzzle.Print()
 

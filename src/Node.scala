@@ -112,7 +112,6 @@ case class Node(
         if(East.State == CardinalStatus.Empty)  {East.State = CardinalStatus.Impossible}
       }
       if (directionSum() == 2){
-        println("Status confirmed and 2 directions")
         if (North.State != CardinalStatus.Impossible && South.State != CardinalStatus.Impossible) {
           North.State = CardinalStatus.Confirmed
           South.State = CardinalStatus.Confirmed

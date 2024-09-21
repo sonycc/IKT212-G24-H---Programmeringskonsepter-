@@ -57,6 +57,7 @@ case class Puzzle(size_X: Int,
     }
     for(Y <- 0 until  size_Y){
       for(X <- 0 until  size_X){
+
         //println(s"linking $X, $Y")
         //Link West
         if (X != 0){
@@ -75,7 +76,7 @@ case class Puzzle(size_X: Int,
         //Link South
         if (Y != 0){
           //Do link
-          if(Grid(Y)(X).South.State == Grid(Y-1)(X).North.State || Grid(Y-1)(X).North.State != CardinalStatus.Empty) { //False takes precedence
+          if(Grid(Y)(X).North.State == Grid(Y-1)(X).South.State || Grid(Y-1)(X).South.State != CardinalStatus.Empty) { //False takes precedence
             Grid(Y)(X) = Grid(Y)(X).copy(North = Grid(Y - 1)(X).South)
             //println(s"South link in $X, $Y ")
           }
@@ -83,7 +84,6 @@ case class Puzzle(size_X: Int,
             Grid(Y-1)(X) = Grid(Y-1)(X).copy(South = Grid(Y)(X).North)
             //println(s"North link in $X, $Y ")
           }
-
         }
       }
     }
@@ -438,22 +438,22 @@ case class Puzzle(size_X: Int,
   def findFirstPoint(begin_x: Int, begin_y: Int): Unit = {
     println(s"starting firstpoint: ($begin_x, $begin_y)")
     breakable {
-      for (y <- begin_x until size_Y - 1) {
+      //Hvis det skulle oppstå feil her så sett -1 etter size_Y/size_X
+      for (y <- begin_x until size_Y) {
         for (x <- begin_x until size_X - 1) {
-          if(!insideBounds(y, x-1) && Grid(y)(x).Status == NodeStatus.Empty){
-            println(s"Found firstpoint: ($x, $y)")
+          if (!insideBounds(y, x - 1) && Grid(y)(x).Status == NodeStatus.Empty) {
             findSecondPoint(y, x)
           }
-
-          if (Grid(y)(x).Status == NodeStatus.Impossible
-            && Grid(y)(x+1).Status == NodeStatus.Empty){
-            println(s"Found firstpoint: ($x, $y)")
-            findSecondPoint(y, x)
+          if (insideBounds(y, x + 1)) {
+            if (Grid(y)(x).Status == NodeStatus.Impossible
+              && Grid(y)(x + 1).Status == NodeStatus.Empty) {
+              findSecondPoint(y, x)
             }
+          }
         }
       }
 
-            //node == impossible, Høyre == empty/invalid/oob, over den til høyre == impossible/invalid
+      //node == impossible, Høyre == empty/invalid/oob, over den til høyre == impossible/invalid
 
     }
   }
@@ -461,17 +461,20 @@ case class Puzzle(size_X: Int,
   def findSecondPoint(start_y: Int, start_x: Int): Unit = {
     println(s"Checking secondpoint: ($start_x, $start_y)")
     breakable {
-      for (x <- start_x until size_X - 1) {
+      //Hvis det skulle oppstå feil her så sett -1 etter size_Y/size_X
+      for (x <- start_x until size_X) {
+
 
         if (Grid(start_y)(x).Status == NodeStatus.Confirmed
-          || x == size_X-2
+          || x == size_X
           && Grid(start_y)(x).Status != NodeStatus.Impossible) {
           println(s"Going back to firstpoint: ($start_x, $start_y)")
           break //Fortsette der den var i findfirstpoint siden den ikke kan lukke området
         }
-        if (!insideBounds(start_y, x+1) && insideBounds(start_y-1,x)){
+
+        if (!insideBounds(start_y, x + 1) && insideBounds(start_y - 1, x)) {
           //Sjekker om den til høyre ikke er i griden og om den over er i griden
-          if(Grid(start_y-1)(x).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty){
+          if (Grid(start_y - 1)(x).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
             //Sjekker om den over er impossible siden den er i griden, og om noden er empty
             println(s"Found secondpoint: ($x, $start_y)")
             checkNextYLevel(start_y, start_x, x + 1)
@@ -479,25 +482,25 @@ case class Puzzle(size_X: Int,
           }
         }
 
-        if (!insideBounds(start_y-1, x) && insideBounds(start_y,x+1)) {
+        if (!insideBounds(start_y - 1, x) && insideBounds(start_y, x + 1)) {
           //Sjekker om den over ikke er i griden og om den til høyre er i griden
-          if(Grid(start_y)(x+1).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
+          if (Grid(start_y)(x + 1).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
             //Sjekker om den til høyre er impossible og om den er empty
             println(s"Found secondpoint: ($x, $start_y)")
             checkNextYLevel(start_y, start_x, x + 1)
             //Fortsetter videre til neste funksjon
           }
         }
-        if(!insideBounds(start_y-1, x) && !insideBounds(start_y,x+1) && Grid(start_y)(x).Status == NodeStatus.Empty){
+        if (!insideBounds(start_y - 1, x) && !insideBounds(start_y, x + 1) && Grid(start_y)(x).Status == NodeStatus.Empty) {
           //Sjekker om både den over og den til høyre er utenfor griden, og om noden er empty
           println(s"Found secondpoint: ($x, $start_y)")
           checkNextYLevel(start_y, start_x, x + 1)
           //Fortsetter videre til neste funksjon
         }
-        if(insideBounds(start_y, x+1) && insideBounds(start_y-1, x)) {
+        if (insideBounds(start_y, x + 1) && insideBounds(start_y - 1, x)) {
           if (Grid(start_y)(x).Status == NodeStatus.Empty
-            && Grid(start_y)(x+1).Status == NodeStatus.Impossible
-            && Grid(start_y-1)(x).Status == NodeStatus.Impossible){
+            && Grid(start_y)(x + 1).Status == NodeStatus.Impossible
+            && Grid(start_y - 1)(x).Status == NodeStatus.Impossible) {
             //Sjekker om nodes til høyre og over er Impossible
             println(s"Found secondpoint: ($x, $start_y)")
             checkNextYLevel(start_y, start_x, x + 1)
@@ -510,41 +513,41 @@ case class Puzzle(size_X: Int,
 
   def checkNextYLevel(start_y: Int, start_x: Int, second_x: Int): Unit = {
 
-    breakable{
-    for (y <- start_y+1 until size_Y){
-      var impossible_count = 0
-      for (x <- start_x until second_x){
-        if (Grid(y)(x).Status == NodeStatus.Confirmed) {
+    breakable {
+      for (y <- start_y + 1 until size_Y) {
+        var impossible_count = 0
+        for (x <- start_x until second_x) {
+          println(s"Checking  this node in checknextylevel ($y, $x)")
+          if (Grid(y)(x).Status == NodeStatus.Confirmed) {
+            break
+          }
+          if (!insideBounds(y + 1, x)) {
+            impossible_count += 1
+          }
+          if (insideBounds(y + 1, x)) {
+            if (Grid(y + 1)(x).Status == NodeStatus.Impossible) {
+              impossible_count += 1
+            }
+          }
+
+        }
+        println(s"Impossible count at: ($impossible_count)")
+        if (impossible_count == second_x - start_x) {
+          println(s"Checking point when impossiblecount is reached: ($start_x, $start_y, $second_x, $y)")
+          changeEnclosedArea(start_y, y, start_x, second_x)
+
           break
         }
-        if (!insideBounds(y+1, x)){
-          println(s"Checking y-point for counter: ($x, $y)")
-          impossible_count+=1
-        }
-        if (insideBounds(y+1, x)){
-          if (Grid(y+1)(x).Status == NodeStatus.Impossible){
-            println(s"Checking y-point for counter: ($x, $y)")
-            impossible_count+=1
-          }
-        }
-        
-      }
-      println(s"Impossible count at: ($impossible_count)")
-      if (impossible_count == second_x-start_x){
-        println(s"Checking point when impossiblecount is reached: ($start_x, $start_y+1, $second_x, $y)")
-        changeEnclosedArea(start_y, y, start_x, second_x)
-
-        break
       }
     }
-      }
   }
 
   def changeEnclosedArea(start_y: Int, end_y: Int, start_x: Int, second_x: Int): Unit = {
-    for (y <- start_y until end_y+1){
-      for (x <- start_x until second_x){
-        if (Grid(y)(x).Status == NodeStatus.Empty){
-          Grid(y)(x) = Grid(y)(x).copy(Status = NodeStatus.Impossible)
+    println(s"Doing changes")
+    for (y <- start_y until end_y + 1) {
+      for (x <- start_x until second_x) {
+        if (Grid(y)(x).Status == NodeStatus.Empty) {
+          Grid(y)(x) = Grid(y)(x).markImpossible()
         }
       }
     }

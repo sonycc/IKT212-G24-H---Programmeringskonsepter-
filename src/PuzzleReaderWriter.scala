@@ -5,7 +5,7 @@ import java.io.{BufferedWriter, File, FileWriter}
 
 object PuzzleParser {
 
-  var startPoint = 2
+  var startPoint = 9
 
   def dataParser(filePath: String): Array[Array[String]] = {
     val lines = Source.fromFile(filePath).getLines()

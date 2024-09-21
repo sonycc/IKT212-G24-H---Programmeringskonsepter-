@@ -99,7 +99,7 @@ case class Node(
         return (this.markImpossible(), true, 0)
       }
     }
-    else if (directionSum() == 1) { // result is 1
+    else if (directionSum() <= 1) { // result is 1
       //only 1 direction is left meaning the cell is impossible
       return (this.markImpossible(), true, 0)
     }

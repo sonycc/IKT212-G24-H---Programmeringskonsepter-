@@ -8,7 +8,7 @@ object PuzzleParser {
   var startPoint = 3
   /*
   0- solved
-  1- singles debugger
+  1- debugger
   2- solved
   3- not solved
   4- solved

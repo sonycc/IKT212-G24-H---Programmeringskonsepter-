@@ -1,4 +1,5 @@
 import CardinalStatus.{Confirmed, Impossible}
+import NodeStatus.Empty
 
 import scala.util.control.Breaks.*
 import scala.annotation.tailrec
@@ -592,15 +593,15 @@ case class Puzzle(size_X: Int,
     var skipCheck :Boolean = false
 
 
-    for (y <- 0 until size_Y) {
-      for (x <- 0 until size_X) {
+    for (x <- 0 until size_X) {
+      for (y <- 0 until size_Y) {
 
         skipCheck = false
 
 
 
         //  check if node is possible final in row * col
-        if ((HintRow(y)) - nodeSum(getRow(y)) == 1 //Row needs 1
+        if (HintRow(y) - nodeSum(getRow(y)) == 1 //Row needs 1
           && (HintCol(x) - nodeSum(getCol(x)) == 1) //Col needs 1
           && (Grid(y)(x).Status == NodeStatus.Empty)) { //Node is empty
 
@@ -635,6 +636,42 @@ case class Puzzle(size_X: Int,
             Grid(y)(x) = Grid(y)(x).markImpossible()
           }
         }
+
+
+        else if (HintCol(x) - nodeSum(getCol(x)) == 1
+          && (Grid(y)(x).Status == NodeStatus.Empty)){
+
+          if((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
+          && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)){
+
+            if(insideBounds(x-1, y)){
+              if (Grid(y)(x - 1).Status != NodeStatus.Confirmed) {
+                
+              }
+            }
+
+            if (Grid(y)(x).West.State != CardinalStatus.Confirmed || Grid(y)(x).East.State != CardinalStatus.Confirmed) {
+              this.Print()
+              println(s"possible col node in $x , $y , Colhints:${HintCol(x)} Nodesum:${nodeSum(getCol(x))}")
+              Grid(y)(x) = Grid(y)(x).markImpossible()
+              this.Print()
+            }
+
+          }
+        }
+
+
+        else if (HintRow(y) - nodeSum(getRow(y)) == 1
+          && (Grid(y)(x).Status == NodeStatus.Empty)) {
+
+          if ((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
+            && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)) {
+            //println(s"possible row node in $x , $y , Rowhints:${HintRow(y)} Nodesum:${nodeSum(getRow(y))}")
+
+          }
+        }
+
+
       }
     }
     returnbool

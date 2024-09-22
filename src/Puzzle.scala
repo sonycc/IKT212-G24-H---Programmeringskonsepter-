@@ -477,11 +477,7 @@ case class Puzzle(size_X: Int,
           //println(s"Going back to firstpoint: ($start_x, $start_y)")
           break //Fortsette der den var i findfirstpoint siden den ikke kan lukke området
         }
-        if (insideBounds(x,start_y - 1)){
-          if(Grid(start_y-1)(x).Status != NodeStatus.Impossible){
-            break
-          }
-        }
+
         if (!insideBounds(x+1, start_y) && insideBounds(x, start_y - 1)) {
           //Sjekker om den til høyre ikke er i griden og om den over er i griden
           if (Grid(start_y - 1)(x).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
@@ -528,7 +524,7 @@ case class Puzzle(size_X: Int,
         var impossible_count = 0
         for (x <- start_x until second_x) {
           //println(s"Checking  this node in checknextylevel ($y, $x)")
-          if (Grid(y)(x).Status == NodeStatus.Confirmed) {
+          if (Grid(y)(x).Status == NodeStatus.Confirmed || Grid(y)(x).Status == NodeStatus.Set) {
             break
           }
 
@@ -610,6 +606,7 @@ case class Puzzle(size_X: Int,
           && (HintCol(x) - nodeSum(getCol(x)) == 1) //Col needs 1
           && (Grid(y)(x).Status == NodeStatus.Empty)) { //Node is empty
 
+          println(s"found single_single at $x , $y")
 
           if (x != 0 && !skipCheck) {
             if (Grid(y)(x).North.State == CardinalStatus.Impossible
@@ -653,8 +650,6 @@ case class Puzzle(size_X: Int,
           if((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
           && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)){
 
-
-
             if (!hasConfirmedNeighbour(y, x)) {
               this.Print()
               println(s"possible col node in $x , $y , Colhints:${HintCol(x)} Nodesum:${nodeSum(getCol(x))}")
@@ -670,7 +665,7 @@ case class Puzzle(size_X: Int,
 
           if ((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
             && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)) {
-            //println(s"possible row node in $x , $y , Rowhints:${HintRow(y)} Nodesum:${nodeSum(getRow(y))}")
+            println(s"possible row node in $x , $y , Rowhints:${HintRow(y)} Nodesum:${nodeSum(getRow(y))}")
 
           }
         }

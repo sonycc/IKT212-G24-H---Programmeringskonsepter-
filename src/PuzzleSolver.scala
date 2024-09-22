@@ -44,10 +44,13 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   val (node_puzzle, changed_2) = rowcol_puzzle.solveEachNode()
   val (changed_3) = node_puzzle.loopFinder()
   val (changed_4) = node_puzzle.markOutSingles()
-  node_puzzle.findAndEnclose()
+  if (changed_1 || changed_2 || changed_3 || changed_4) {
+    node_puzzle.findAndEnclose()
+  }
 
 
-  node_puzzle.Print()
+
+  //node_puzzle.Print()
 
 
 
@@ -59,7 +62,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
       return (node_puzzle, true)
     } else {
       println("Sadly it was not solved :|")
-      //puzzle.debugPrint()
+      puzzle.Print()
       (puzzle, false)
     }
   }

@@ -1,4 +1,6 @@
 
+import NodeStatus.Impossible
+
 import scala.util.control.Breaks.*
 import scala.annotation.tailrec
 import scala.util.boundary
@@ -23,6 +25,7 @@ case class Puzzle(size_X: Int,
         }
         else{
           node.Print()
+          print(" ")
         }
       }
       println()
@@ -474,7 +477,11 @@ case class Puzzle(size_X: Int,
           //println(s"Going back to firstpoint: ($start_x, $start_y)")
           break //Fortsette der den var i findfirstpoint siden den ikke kan lukke området
         }
-
+        if (insideBounds(x,start_y - 1)){
+          if(Grid(start_y-1)(x).Status != NodeStatus.Impossible){
+            break
+          }
+        }
         if (!insideBounds(x+1, start_y) && insideBounds(x, start_y - 1)) {
           //Sjekker om den til høyre ikke er i griden og om den over er i griden
           if (Grid(start_y - 1)(x).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
@@ -606,30 +613,30 @@ case class Puzzle(size_X: Int,
 
           if (x != 0 && !skipCheck) {
             if (Grid(y)(x).North.State == CardinalStatus.Impossible
-              || Grid(x - 1)(y).Status != NodeStatus.Empty) {
+              || Grid(y)(x-1).Status != NodeStatus.Empty) {
               skipCheck = true
             }
           }
           if (x != size_X && !skipCheck) {
             if (Grid(y)(x).South.State == CardinalStatus.Impossible
-              || Grid(x + 1)(y).Status != NodeStatus.Empty) {
+              || Grid(y)(x+1).Status != NodeStatus.Empty) {
               skipCheck = true
             }
           }
           if (y != 0 && !skipCheck) {
             if (Grid(y)(x).West.State == CardinalStatus.Impossible
-              || Grid(x)(y - 1).Status != NodeStatus.Empty) {
+              || Grid(y-1)(x).Status != NodeStatus.Empty) {
               skipCheck = true
             }
           }
           if (y != size_Y && !skipCheck) {
             if (Grid(y)(x).East.State == CardinalStatus.Impossible
-              || Grid(x)(y + 1).Status != NodeStatus.Empty) {
+              || Grid(y+1)(x).Status != NodeStatus.Empty) {
               skipCheck = true
             }
           }
           if (!skipCheck) {
-            //println(s"Marked $x , $y")
+            println(s"Marked $x , $y")
             returnbool = true
             Grid(y)(x) = Grid(y)(x).markImpossible()
           }
@@ -654,7 +661,6 @@ case class Puzzle(size_X: Int,
               Grid(y)(x) = Grid(y)(x).markImpossible()
               this.Print()
             }
-
           }
         }
 
@@ -668,8 +674,6 @@ case class Puzzle(size_X: Int,
 
           }
         }
-
-
       }
     }
     returnbool

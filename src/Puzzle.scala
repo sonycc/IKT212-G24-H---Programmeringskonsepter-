@@ -97,30 +97,30 @@ case class Puzzle(size_X: Int,
     }
     for (Y <- 0 until size_Y) {
       for (X <- 0 until size_X) {
-        println(s"Cheking $X, $Y")
+        //println(s"Cheking $X, $Y")
         //Link West
         if (X != 0) {
           //Do link
           if (Grid(Y)(X).West.hashCode() == Grid(Y)(X - 1).East.hashCode()) { //False takes precedence
-            println(s"West link in $X, $Y ")
+            //println(s"West link in $X, $Y ")
           }
         }
         if (X != size_X) {
           //Do link
           if (Grid(Y)(X).East.hashCode() == Grid(Y)(X + 1).West.hashCode()) { //False takes precedence
-            println(s"West link in $X, $Y ")
+            //println(s"West link in $X, $Y ")
           }
         }
         if (Y != 0) {
           //Do link
           if (Grid(Y)(X).North.hashCode() == Grid(Y)(X - 1).South.hashCode()) { //False takes precedence
-            println(s"West link in $X, $Y ")
+            //println(s"West link in $X, $Y ")
           }
         }
         if (Y != size_Y) {
           //Do link
           if (Grid(Y)(X).South.hashCode() == Grid(Y)(X + 1).North.hashCode()) { //False takes precedence
-            println(s"West link in $X, $Y ")
+            //println(s"West link in $X, $Y ")
           }
         }
 
@@ -238,8 +238,8 @@ case class Puzzle(size_X: Int,
 
     // Combine all Boolean results with logical OR
     val finalBool = accumulatedBool.flatten.reduce(_ || _)
-    println("finalbool")
-    println(finalBool)
+    //println("finalbool")
+    //println(finalBool)
 
     // Return a new instance of Puzzle with the updated Grid and the combined Boolean result
     (this.copy(Grid = newGrid), finalBool)
@@ -266,9 +266,6 @@ case class Puzzle(size_X: Int,
     val new_Grid = Grid.zipWithIndex.map{ case (row, rowIndex) =>
       row.zipWithIndex.map { case (node, colIndex) =>
 
-        if(colIndex == 8){
-          println("test")
-        }
         //  check if row is completed                                     Check if node empty
         if ((nodeSum(getRow(rowIndex)) == HintRow(rowIndex)) && (node.Status == NodeStatus.Empty)) {
           returnbool = true
@@ -315,9 +312,7 @@ case class Puzzle(size_X: Int,
     def loopFinderStep(y: Int, x: Int, Dir: Int): Unit = {
 
       if (insideBounds(x, y)){
-        if (y == 8) {
-          print("test")
-        }
+
         if (loopMap(y)(x) == 0){
 
 
@@ -445,7 +440,7 @@ case class Puzzle(size_X: Int,
 
 
   def findFirstPoint(begin_x: Int, begin_y: Int): Unit = {
-    println(s"starting firstpoint: ($begin_x, $begin_y)")
+    //println(s"starting firstpoint: ($begin_x, $begin_y)")
     breakable {
       //Hvis det skulle oppstå feil her så sett -1 etter size_Y/size_X
       for (y <- begin_x until size_Y) {
@@ -468,7 +463,7 @@ case class Puzzle(size_X: Int,
   }
 
   def findSecondPoint(start_y: Int, start_x: Int): Unit = {
-    println(s"Checking secondpoint: ($start_x, $start_y)")
+    //println(s"Checking secondpoint: ($start_x, $start_y)")
     breakable {
       //Hvis det skulle oppstå feil her så sett -1 etter size_Y/size_X
       for (x <- start_x until size_X) {
@@ -477,7 +472,7 @@ case class Puzzle(size_X: Int,
         if (Grid(start_y)(x).Status == NodeStatus.Confirmed
           || x == size_X
           && Grid(start_y)(x).Status != NodeStatus.Impossible) {
-          println(s"Going back to firstpoint: ($start_x, $start_y)")
+          //println(s"Going back to firstpoint: ($start_x, $start_y)")
           break //Fortsette der den var i findfirstpoint siden den ikke kan lukke området
         }
 
@@ -485,7 +480,7 @@ case class Puzzle(size_X: Int,
           //Sjekker om den til høyre ikke er i griden og om den over er i griden
           if (Grid(start_y - 1)(x).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
             //Sjekker om den over er impossible siden den er i griden, og om noden er empty
-            println(s"Found secondpoint: ($x, $start_y)")
+            //println(s"Found secondpoint: ($x, $start_y)")
             checkNextYLevel(start_y, start_x, x + 1)
             //Fortsetter videre til neste funksjon
           }
@@ -495,14 +490,14 @@ case class Puzzle(size_X: Int,
           //Sjekker om den over ikke er i griden og om den til høyre er i griden
           if (Grid(start_y)(x + 1).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
             //Sjekker om den til høyre er impossible og om den er empty
-            println(s"Found secondpoint: ($x, $start_y)")
+            //println(s"Found secondpoint: ($x, $start_y)")
             checkNextYLevel(start_y, start_x, x + 1)
             //Fortsetter videre til neste funksjon
           }
         }
         if (!insideBounds(x, start_y - 1) && !insideBounds(x+1, start_y) && Grid(start_y)(x).Status == NodeStatus.Empty) {
           //Sjekker om både den over og den til høyre er utenfor griden, og om noden er empty
-          println(s"Found secondpoint: ($x, $start_y)")
+          //println(s"Found secondpoint: ($x, $start_y)")
           checkNextYLevel(start_y, start_x, x + 1)
           //Fortsetter videre til neste funksjon
         }
@@ -511,7 +506,7 @@ case class Puzzle(size_X: Int,
             && Grid(start_y)(x + 1).Status == NodeStatus.Impossible
             && Grid(start_y - 1)(x).Status == NodeStatus.Impossible) {
             //Sjekker om nodes til høyre og over er Impossible
-            println(s"Found secondpoint: ($x, $start_y)")
+            //println(s"Found secondpoint: ($x, $start_y)")
             checkNextYLevel(start_y, start_x, x + 1)
             //Fortsetter videre til neste funksjon
           }
@@ -526,7 +521,7 @@ case class Puzzle(size_X: Int,
       for (y <- start_y+1 until size_Y) {
         var impossible_count = 0
         for (x <- start_x until second_x) {
-          println(s"Checking  this node in checknextylevel ($y, $x)")
+          //println(s"Checking  this node in checknextylevel ($y, $x)")
           if (Grid(y)(x).Status == NodeStatus.Confirmed) {
             break
           }
@@ -541,9 +536,9 @@ case class Puzzle(size_X: Int,
           }
 
         }
-        println(s"Impossible count at: ($impossible_count)")
+        //println(s"Impossible count at: ($impossible_count)")
         if (impossible_count == second_x - start_x) {
-          println(s"Checking point when impossiblecount is reached: ($start_x, $start_y, $second_x, $y)")
+          //println(s"Checking point when impossiblecount is reached: ($start_x, $start_y, $second_x, $y)")
           changeEnclosedArea(start_y, y, start_x, second_x)
 
           break
@@ -553,7 +548,7 @@ case class Puzzle(size_X: Int,
   }
 
   def changeEnclosedArea(start_y: Int, end_y: Int, start_x: Int, second_x: Int): Unit = {
-    println(s"Doing changes")
+    //println(s"Doing changes")
     for (y <- start_y until end_y + 1) {
       for (x <- start_x until second_x) {
         if (Grid(y)(x).Status == NodeStatus.Empty) {
@@ -609,40 +604,33 @@ case class Puzzle(size_X: Int,
           && (HintCol(x) - nodeSum(getCol(x)) == 1) //Col needs 1
           && (Grid(y)(x).Status == NodeStatus.Empty)) { //Node is empty
 
-          if (y == 1 && x == 1) {
-            println("debug")
-          }
 
           if (x != 0 && !skipCheck) {
             if (Grid(y)(x).North.State == CardinalStatus.Impossible
               || Grid(x - 1)(y).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $x , $y dud")
             }
           }
           if (x != size_X && !skipCheck) {
             if (Grid(y)(x).South.State == CardinalStatus.Impossible
               || Grid(x + 1)(y).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $x , $y dud")
             }
           }
           if (y != 0 && !skipCheck) {
             if (Grid(y)(x).West.State == CardinalStatus.Impossible
               || Grid(x)(y - 1).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $x , $y dud")
             }
           }
           if (y != size_Y && !skipCheck) {
             if (Grid(y)(x).East.State == CardinalStatus.Impossible
               || Grid(x)(y + 1).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $x , $y dud")
             }
           }
           if (!skipCheck) {
-            println(s"Marked $x , $y")
+            //println(s"Marked $x , $y")
             returnbool = true
             Grid(y)(x) = Grid(y)(x).markImpossible()
           }

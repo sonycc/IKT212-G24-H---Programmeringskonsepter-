@@ -6,6 +6,18 @@ import java.io.{BufferedWriter, File, FileWriter}
 object PuzzleParser {
 
   var startPoint = 3
+  /*
+  0- solved
+  1- singles debugger
+  2- solved
+  3- not solved
+  4- solved
+  5- solved
+  6- not solved
+  7- not solved
+  8- not solved
+  9-
+   */
 
   import scala.io.Source
 

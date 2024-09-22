@@ -186,7 +186,7 @@ case class Node(
       false
     }
   }
-
+  
   def threeWays(): Boolean = {
     if (directionSum() == 3) {
       true
@@ -194,6 +194,18 @@ case class Node(
       false
     }
   }
-}
+  
+  def isCorner(): Boolean = {
+    if ((North.State == CardinalStatus.Impossible || South.State == CardinalStatus.Impossible)
+    && (West.State == CardinalStatus.Impossible || East.State == CardinalStatus.Impossible)){
+      true
+    }
+    else{
+      false
+    }
+  }
+  
+}// End of Node
+
 
 

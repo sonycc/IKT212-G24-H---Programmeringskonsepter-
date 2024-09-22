@@ -26,6 +26,7 @@ import scala.annotation.tailrec
     puzzle_Out
   }
 
+
   PuzzleReaderWriter.writer(solvedPuzzles)
   //AlternativeReaderWriter.writeToFile(outFile, solvedPuzzles)
   //PuzzleReaderWriter.closeOutput()
@@ -36,10 +37,6 @@ import scala.annotation.tailrec
 @tailrec
 def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
 
-  println(); println(); println(); println();
-
-
-
   val (rowcol_puzzle, changed_1) = puzzle.solveRowCols()
   val (node_puzzle, changed_2) = rowcol_puzzle.solveEachNode()
   val (changed_3) = node_puzzle.loopFinder()
@@ -47,12 +44,6 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   if (changed_1 || changed_2 || changed_3 || changed_4) {
     node_puzzle.findAndEnclose()
   }
-
-
-
-  //node_puzzle.Print()
-
-
 
   if (changed_1 || changed_2 || changed_3 || changed_4) {
     solverLoop(node_puzzle)

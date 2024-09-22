@@ -130,61 +130,9 @@ case class Puzzle(size_X: Int,
     }
   }
 
-
   // Method to check if cooordinates are inside the puzzle grid
   def insideBounds(X: Int, Y: Int): Boolean = {
     (0 <= X && X < size_X && 0 <= Y && Y < size_Y)
-  }
-
-  // Method to create a new Puzzle with an updated Grid
-  def updateGrid(oldGrid: Array[Array[Node]]): Puzzle = {
-    if (oldGrid.length == size_X && oldGrid.forall(_.length == size_Y)) {
-      new Puzzle(size_X, size_Y, oldGrid, HintRow, HintCol)
-    }
-    else {
-      throw new IllegalArgumentException("New grid dimensions must match the puzzle size.")
-    }
-  }
-
-  // Method to create a new Puzzle with updated HintRow
-  def updateHintRow(oldHintRow: Array[Int]): Puzzle = {
-    if (oldHintRow.length == size_Y) {
-      new Puzzle(size_X, size_Y, Grid, oldHintRow, HintCol)
-    } else {
-      throw new IllegalArgumentException("New hint row dimensions must match the puzzle size.")
-    }
-  }
-
-  // Method to create a new Puzzle with updated HintCol
-  def updateHintCol(oldHintCol: Array[Int]): Puzzle = {
-    if (oldHintCol.length == size_X) {
-      new Puzzle(size_X, size_Y, Grid, HintRow, oldHintCol)
-    }
-    else {
-      throw new IllegalArgumentException("New hint column dimensions must match the puzzle size.")
-    }
-  }
-
-  //Method to update the Col&Row hints
-  def updateHints(X: Int, Y: Int): Puzzle = {
-    if (insideBounds(X,Y)) {
-      return copy(
-        HintRow = HintRow.slice(0,X) ++ Array(HintRow(X)-1) ++ HintRow.slice(X+1,size_X),
-        HintCol = HintCol.slice(0,Y) ++ Array(HintCol(Y)-1) ++ HintCol.slice(Y+1,size_Y))
-    }
-    else
-    {
-      throw new IllegalArgumentException("New hint column dimensions must match the puzzle size.")
-    }
-  }
-
-  def updateNodeInGrid(x: Int, y: Int, node: Node): Array[Array[Node]] = {
-    if (insideBounds(x, y)) {
-      Grid.slice(0, x) ++ Array(Grid(x).slice(0, y) ++ Array(node) ++ Grid(x).drop(y+1)) ++ Grid.drop(x+1)
-    }
-    else{
-      throw new IllegalArgumentException("Coordinates out of bounds")
-    }
   }
 
   def getRow(Y: Int): Array[Node] = {
@@ -199,9 +147,6 @@ case class Puzzle(size_X: Int,
     newArray;
   }
 
-  def getNode(X: Int, Y: Int): Node = {
-    Grid(Y)(X)
-  }
 
   //Function that Trims all edges
   def firstRun(): (Puzzle) = {
@@ -298,8 +243,6 @@ case class Puzzle(size_X: Int,
   }
 
 
-
-
   def loopFinder(): Boolean = {
 
     var changed: Boolean = false
@@ -391,22 +334,6 @@ case class Puzzle(size_X: Int,
     }
 
     changed
-  }
-
-
-
-
-
-
-  def changeNodeStatus(x: Int, y: Int, new_status: NodeStatus): Puzzle = {
-    if (HintRow(x) > 0 && HintCol(y) > 0) {
-      val new_node = Grid(x)(y).copy(Status = new_status)
-      val new_puzzle = updateHints(x, y)
-
-      new_puzzle.copy(Grid = updateNodeInGrid(x, y, new_node))
-    } else {
-      throw IllegalArgumentException("The row or column is already full. This should not be legal")
-    }
   }
 
 
@@ -595,79 +522,28 @@ case class Puzzle(size_X: Int,
 
 
     for (x <- 0 until size_X) {
-      for (y <- 0 until size_Y) {
-
-        skipCheck = false
-
-
-
-        //  check if node is possible final in row * col
-        if (HintRow(y) - nodeSum(getRow(y)) == 1 //Row needs 1
-          && (HintCol(x) - nodeSum(getCol(x)) == 1) //Col needs 1
-          && (Grid(y)(x).Status == NodeStatus.Empty)) { //Node is empty
-
-          println(s"found single_single at $x , $y")
-
-          if (x != 0 && !skipCheck) {
-            if (Grid(y)(x).North.State == CardinalStatus.Impossible
-              || Grid(y)(x-1).Status != NodeStatus.Empty) {
-              skipCheck = true
-            }
-          }
-          if (x != size_X && !skipCheck) {
-            if (Grid(y)(x).South.State == CardinalStatus.Impossible
-              || Grid(y)(x+1).Status != NodeStatus.Empty) {
-              skipCheck = true
-            }
-          }
-          if (y != 0 && !skipCheck) {
-            if (Grid(y)(x).West.State == CardinalStatus.Impossible
-              || Grid(y-1)(x).Status != NodeStatus.Empty) {
-              skipCheck = true
-            }
-          }
-          if (y != size_Y && !skipCheck) {
-            if (Grid(y)(x).East.State == CardinalStatus.Impossible
-              || Grid(y+1)(x).Status != NodeStatus.Empty) {
-              skipCheck = true
-            }
-          }
-          if (!skipCheck) {
-            println(s"Marked $x , $y")
-            returnbool = true
+      for (y <- 0 until size_Y){
+        Print()
+        if (y == 8){
+          Print()
+        }
+        if(Grid(y)(x).Status == NodeStatus.Empty){
+          if (remainingRowColHints(y, x) == (1, 1) && !hasReachableNeighbour(y, x)) {
             Grid(y)(x) = Grid(y)(x).markImpossible()
+            returnbool = true
           }
-        }
-
-
-
-
-
-
-        else if (HintCol(x) - nodeSum(getCol(x)) == 1
-          && (Grid(y)(x).Status == NodeStatus.Empty)){
-
-          if((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
-          && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)){
-
-            if (!hasConfirmedNeighbour(y, x)) {
-              this.Print()
-              println(s"possible col node in $x , $y , Colhints:${HintCol(x)} Nodesum:${nodeSum(getCol(x))}")
+          else if (Grid(y)(x).isCorner()){
+            if (remainingColHints(x) == 1 && !hasReachableNeighbour_Col(y, x)) {
               Grid(y)(x) = Grid(y)(x).markImpossible()
-              this.Print()
+              returnbool = true
+            }
+
+            else if (remainingRowHints(y) == 1 && !hasReachableNeighbour_Row(y, x)) {
+              Grid(y)(x) = Grid(y)(x).markImpossible()
+              returnbool = true
             }
           }
-        }
 
-
-        else if (HintRow(y) - nodeSum(getRow(y)) == 1
-          && (Grid(y)(x).Status == NodeStatus.Empty)) {
-
-          if ((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
-            && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)) {
-            println(s"possible row node in $x , $y , Rowhints:${HintRow(y)} Nodesum:${nodeSum(getRow(y))}")
-
-          }
         }
       }
     }
@@ -675,36 +551,50 @@ case class Puzzle(size_X: Int,
   }
 
 
-  def hasConfirmedNeighbour(y: Int, x: Int): Boolean = {
+  def remainingRowHints(y: Int): Int = {
+    return (HintRow(y) - nodeSum(getRow(y)))
+  }
 
+  def remainingColHints(x: Int): Int = {
+    return (HintCol(x) - nodeSum(getCol(x)))
+  }
+
+  def remainingRowColHints(y: Int, x: Int): (Int, Int) = {
+    return (remainingRowHints(y), remainingColHints(x))
+  }
+
+
+  def hasReachableNeighbour_Col(y: Int, x: Int): Boolean = {
     var returnBool: Boolean = false
-    if (insideBounds(x - 1, y)) {
-      if (Grid(y)(x - 1).Status != NodeStatus.Confirmed || Grid(y)(x).West.State == CardinalStatus.Confirmed) {
-        returnBool = true
-      }
-    }
-    if (insideBounds(x + 1, y)) {
-      if (Grid(y)(x + 1).Status != NodeStatus.Confirmed || Grid(y)(x).East.State == CardinalStatus.Confirmed) {
-        returnBool = true
-      }
-    }
     if (insideBounds(x, y - 1)) {
-      if (Grid(y - 1)(x).Status != NodeStatus.Confirmed || Grid(y)(x).North.State == CardinalStatus.Confirmed) {
+      if ((Grid(y - 1)(x).Status == NodeStatus.Confirmed || Grid(y - 1)(x).Status == NodeStatus.Set) && Grid(y)(x).North.State != CardinalStatus.Impossible) {
         returnBool = true
       }
     }
     if (insideBounds(x, y + 1)) {
-      if (Grid(y + 1)(x).Status != NodeStatus.Confirmed || Grid(y)(x).North.State == CardinalStatus.Confirmed) {
+      if ((Grid(y + 1)(x).Status == NodeStatus.Confirmed || Grid(y + 1)(x).Status == NodeStatus.Set) && Grid(y)(x).South.State != CardinalStatus.Impossible) {
+        returnBool = true
+      }
+    }
+    returnBool
+  }
+  def hasReachableNeighbour_Row(y: Int, x: Int): Boolean = {
+    var returnBool: Boolean = false
+    if (insideBounds(x - 1, y)) {
+      if ((Grid(y)(x - 1).Status == NodeStatus.Confirmed || Grid(y)(x - 1).Status == NodeStatus.Set) && (Grid(y)(x).West.State != CardinalStatus.Impossible)) {
+        returnBool = true
+      }
+    }
+    if (insideBounds(x + 1, y)) {
+      if ((Grid(y)(x + 1).Status == NodeStatus.Confirmed || Grid(y)(x + 1).Status == NodeStatus.Set) && Grid(y)(x).East.State != CardinalStatus.Impossible) {
         returnBool = true
       }
     }
     returnBool
   }
 
+  def hasReachableNeighbour(y: Int, x: Int): Boolean = {
+     return (hasReachableNeighbour_Col(y, x) || hasReachableNeighbour_Row(y, x))
+  }
+
 }//puzzle end
-
-
-
-
-
-

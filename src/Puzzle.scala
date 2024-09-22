@@ -178,18 +178,24 @@ case class Puzzle(size_X: Int,
   def solveEachNode(): (Puzzle, Boolean) = {
     //Returns true if something changed
     // Map over the Grid and run solve on every Node
-    val (newGrid, accumulatedBool) = Grid.map(row => row.map { node =>
+    val (new_Grid, accumulatedBool) = Grid.map(row => row.map { node =>
       val (newNode, boolResult, _) = node.solve() // Node.solve returns (Node, Boolean, Byte), ignore the Byte
       (newNode, boolResult) // Return a tuple of the new Node and the Boolean result
     }).map(_.unzip).unzip // Unzip into two arrays: new Nodes and Boolean flags
 
     // Combine all Boolean results with logical OR
-    val finalBool = accumulatedBool.flatten.reduce(_ || _)
+    val returnbool = accumulatedBool.flatten.reduce(_ || _)
     //println("finalbool")
     //println(finalBool)
 
     // Return a new instance of Puzzle with the updated Grid and the combined Boolean result
-    (this.copy(Grid = newGrid), finalBool)
+    if (returnbool) {
+      val (new_Puzzle, _) = this.copy(Grid = new_Grid).solveRowCols()
+      return (new_Puzzle, returnbool)
+    }
+    else {
+      (this.copy(), returnbool)
+    }
   }
 
 
@@ -239,7 +245,13 @@ case class Puzzle(size_X: Int,
       }
     }
 
-    (this.copy(Grid = new_Grid), returnbool)
+    if (returnbool){
+      val(new_Puzzle, _) = this.copy(Grid = new_Grid).solveRowCols()
+      return (new_Puzzle, returnbool)
+    }
+    else{
+      (this.copy(), returnbool)
+    }
   }
 
 
@@ -523,10 +535,6 @@ case class Puzzle(size_X: Int,
 
     for (x <- 0 until size_X) {
       for (y <- 0 until size_Y){
-        Print()
-        if (y == 8){
-          Print()
-        }
         if(Grid(y)(x).Status == NodeStatus.Empty){
           if (remainingRowColHints(y, x) == (1, 1) && !hasReachableNeighbour(y, x)) {
             Grid(y)(x) = Grid(y)(x).markImpossible()
@@ -543,7 +551,6 @@ case class Puzzle(size_X: Int,
               returnbool = true
             }
           }
-
         }
       }
     }

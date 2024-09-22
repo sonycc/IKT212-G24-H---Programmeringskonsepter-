@@ -1,5 +1,6 @@
 import CardinalStatus.{Confirmed, Impossible}
-import scala.util.control.Breaks._
+
+import scala.util.control.Breaks.*
 import scala.annotation.tailrec
 import scala.util.boundary
 
@@ -264,13 +265,17 @@ case class Puzzle(size_X: Int,
 
     val new_Grid = Grid.zipWithIndex.map{ case (row, rowIndex) =>
       row.zipWithIndex.map { case (node, colIndex) =>
+
+        if(colIndex == 8){
+          println("test")
+        }
         //  check if row is completed                                     Check if node empty
         if ((nodeSum(getRow(rowIndex)) == HintRow(rowIndex)) && (node.Status == NodeStatus.Empty)) {
           returnbool = true
           node.markImpossible()
         }
         //        check if row is empty                                   Check if node empty
-        else if ((nodeNOTSum(getRow(rowIndex)) == (size_Y - HintRow(rowIndex))) && (node.Status == NodeStatus.Empty)) {
+        else if ((nodeNOTSum(getRow(rowIndex)) == (size_X - HintRow(rowIndex))) && (node.Status == NodeStatus.Empty)) {
           returnbool = true
           node.markPossible()
         }
@@ -280,7 +285,7 @@ case class Puzzle(size_X: Int,
           node.markImpossible()
         }
         //        check if col is empty                                   Check if node empty
-        else if ((nodeNOTSum(getCol(colIndex)) == (size_X - HintCol(colIndex))) && (node.Status == NodeStatus.Empty)) {
+        else if ((nodeNOTSum(getCol(colIndex)) == (size_Y - HintCol(colIndex))) && (node.Status == NodeStatus.Empty)) {
           returnbool = true
           node.markPossible()
         }
@@ -445,10 +450,10 @@ case class Puzzle(size_X: Int,
       //Hvis det skulle oppstå feil her så sett -1 etter size_Y/size_X
       for (y <- begin_x until size_Y) {
         for (x <- begin_x until size_X - 1) {
-          if (!insideBounds(y, x - 1) && Grid(y)(x).Status == NodeStatus.Empty) {
+          if (!insideBounds(x-1, y) && Grid(y)(x).Status == NodeStatus.Empty) {
             findSecondPoint(y, x)
           }
-          if (insideBounds(y, x + 1)) {
+          if (insideBounds(x+1, y)) {
             if (Grid(y)(x).Status == NodeStatus.Impossible
               && Grid(y)(x + 1).Status == NodeStatus.Empty) {
               findSecondPoint(y, x)
@@ -476,7 +481,7 @@ case class Puzzle(size_X: Int,
           break //Fortsette der den var i findfirstpoint siden den ikke kan lukke området
         }
 
-        if (!insideBounds(start_y, x + 1) && insideBounds(start_y - 1, x)) {
+        if (!insideBounds(x+1, start_y) && insideBounds(x, start_y - 1)) {
           //Sjekker om den til høyre ikke er i griden og om den over er i griden
           if (Grid(start_y - 1)(x).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
             //Sjekker om den over er impossible siden den er i griden, og om noden er empty
@@ -486,7 +491,7 @@ case class Puzzle(size_X: Int,
           }
         }
 
-        if (!insideBounds(start_y - 1, x) && insideBounds(start_y, x + 1)) {
+        if (!insideBounds(x, start_y - 1) && insideBounds(x+1, start_y)) {
           //Sjekker om den over ikke er i griden og om den til høyre er i griden
           if (Grid(start_y)(x + 1).Status == NodeStatus.Impossible && Grid(start_y)(x).Status == NodeStatus.Empty) {
             //Sjekker om den til høyre er impossible og om den er empty
@@ -495,13 +500,13 @@ case class Puzzle(size_X: Int,
             //Fortsetter videre til neste funksjon
           }
         }
-        if (!insideBounds(start_y - 1, x) && !insideBounds(start_y, x + 1) && Grid(start_y)(x).Status == NodeStatus.Empty) {
+        if (!insideBounds(x, start_y - 1) && !insideBounds(x+1, start_y) && Grid(start_y)(x).Status == NodeStatus.Empty) {
           //Sjekker om både den over og den til høyre er utenfor griden, og om noden er empty
           println(s"Found secondpoint: ($x, $start_y)")
           checkNextYLevel(start_y, start_x, x + 1)
           //Fortsetter videre til neste funksjon
         }
-        if (insideBounds(start_y, x + 1) && insideBounds(start_y - 1, x)) {
+        if (insideBounds(x + 1, start_y) && insideBounds(x, start_y - 1)) {
           if (Grid(start_y)(x).Status == NodeStatus.Empty
             && Grid(start_y)(x + 1).Status == NodeStatus.Impossible
             && Grid(start_y - 1)(x).Status == NodeStatus.Impossible) {
@@ -518,17 +523,18 @@ case class Puzzle(size_X: Int,
   def checkNextYLevel(start_y: Int, start_x: Int, second_x: Int): Unit = {
 
     breakable {
-      for (y <- start_y + 1 until size_Y) {
+      for (y <- start_y+1 until size_Y) {
         var impossible_count = 0
         for (x <- start_x until second_x) {
           println(s"Checking  this node in checknextylevel ($y, $x)")
           if (Grid(y)(x).Status == NodeStatus.Confirmed) {
             break
           }
-          if (!insideBounds(y + 1, x)) {
+
+          if (!insideBounds(x, y+1)) {
             impossible_count += 1
           }
-          if (insideBounds(y + 1, x)) {
+          if (insideBounds(x, y+1)) {
             if (Grid(y + 1)(x).Status == NodeStatus.Impossible) {
               impossible_count += 1
             }
@@ -580,105 +586,80 @@ case class Puzzle(size_X: Int,
 
 
 
-  //function to see if a node can reach any other node that is set or confirmed. If not we can assume it is trapped and mark it impossible
-  def findImpossible_Flod(): Boolean = {
 
-    var changed: Boolean = false
-
-    val flodMap: Array[Array[Int]] = Array.ofDim[Int](size_Y, size_X)
-    /*
-    1   - possible node   -no change
-    0   - default node    -need info
-    -1  - impossible node -change to impossible
-     */
+  def markOutSingles(): (Puzzle, Boolean) = {
 
 
-    for (x <- 0 until size_X) {
-      for (y <- 0 until size_Y) {
-        if (Grid(y)(x).Status == NodeStatus.Impossible) {
-          flodMap(y)(x) = -1
+    //Do the code that takes the solved rows and cols and returns a new puzzle
+    //return true if something changed
+
+    var returnbool :Boolean = false
+    var skipCheck :Boolean = false
+
+
+
+    val new_Grid = Grid.zipWithIndex.map{ case (row, rowIndex) =>
+      row.zipWithIndex.map { case (node, colIndex) =>
+
+        skipCheck = false
+
+        if(rowIndex == 1 && colIndex == 0){
+          println("debug")
         }
-        else if (Grid(y)(x).Status != NodeStatus.Empty) {
-          flodMap(y)(x) = 1
+
+        //  check if node is possible final in row * col
+        if ((HintRow(rowIndex)) - nodeSum(getRow(rowIndex)) == 1  //Row needs 1
+          && (HintCol(colIndex) - nodeSum(getCol(colIndex)) == 1) //Col needs 1
+          && (node.Status == NodeStatus.Empty)) {                 //Node is empty
+
+          if(rowIndex != 0){
+            if(node.North.State != CardinalStatus.Impossible
+              || Grid(rowIndex-1)(colIndex).Status != NodeStatus.Empty){
+              skipCheck = true
+              println(s"Marked $rowIndex , $colIndex dud")
+              node.copy()
+
+            }
+          }
+          if (rowIndex != size_X) {
+            if (node.South.State != CardinalStatus.Impossible
+              || Grid(rowIndex+1)(colIndex).Status != NodeStatus.Empty) {
+              node.copy()
+              println(s"Marked $rowIndex , $colIndex dud")
+
+            }
+          }
+          if (colIndex != 0) {
+            if (node.West.State != CardinalStatus.Impossible
+              || Grid(rowIndex)(colIndex-1).Status != NodeStatus.Empty) {
+              skipCheck = true
+              println(s"Marked $rowIndex , $colIndex dud")
+              node.copy()
+
+            }
+          }
+          if (colIndex != size_Y) {
+            if (node.East.State != CardinalStatus.Impossible
+              || Grid(rowIndex)(colIndex+1).Status != NodeStatus.Empty) {
+              skipCheck = true
+              println(s"Marked $rowIndex , $colIndex dud")
+              node.copy()
+
+            }
+          }
+          println(s"Marked $rowIndex , $colIndex")
+          returnbool = true
+          node.markImpossible()
+        }
+
+        else {
+          node
         }
       }
     }
 
-    
-    //There were options here to make it @tailrec but they either add lists or stacks which just obfuscate the operational flow.
-    def flodStep(x: Int, y: Int, Dir: Int): Unit = {
-
-      if (insideBounds(y, x) && flodMap(x)(y) == 0){
-
-        if (Grid(x)(y).North.State == CardinalStatus.Confirmed && Dir != 3) {
-          flodStep(x - 1, y, 1)
-        }
-        if (Grid(x)(y).East.State == CardinalStatus.Confirmed && Dir != 4) {
-          flodStep(x, y + 1, 2)
-        }
-        if (Grid(x)(y).South.State == CardinalStatus.Confirmed && Dir != 1) {
-          flodStep(x + 1, y, 3)
-        }
-        if (Grid(x)(y).West.State == CardinalStatus.Confirmed && Dir != 2) {
-          flodStep(x, y - 1, 4)
-        }
-      }
-    }
-
-    var cursor_x_cords: Int = 0;
-    var cursor_y_cords: Int = 0;
-    var foundNode: Boolean = true;
-
-
-    for (x <- 0 until size_X){
-      for(y <- 0 until size_Y){
-        if(flodMap(x)(y) == 0){
-
-        }
-      }
-    }
-    //println("Printing Loop IDs")
-    //loopMap.foreach(row => println(row.mkString(" ")))
-
-
-    //println(s"prelooper ${Grid(1)(3).East.State}")
-
-    for (x <- 0 until size_X) {
-      for (y <- 0 until size_Y) {
-        if(flodMap(x)(y) != -1){
-          if (Grid(x)(y).North.State == CardinalStatus.Empty && x != 0) {
-            if(flodMap(x)(y) == flodMap(x-1)(y)){
-              Grid(x)(y).North.State = Impossible
-              changed = true
-            }
-          }
-          if (Grid(x)(y).East.State == CardinalStatus.Empty && y != size_X) {
-            if(flodMap(x)(y) == flodMap(x)( y + 1)){
-              Grid(x)(y).East.State = Impossible
-              changed = true
-            }
-          }
-          if (Grid(x)(y).South.State == CardinalStatus.Empty && x != size_Y) {
-            if(flodMap(x)(y) == flodMap(x + 1)( y)){
-              Grid(x)(y).South.State = Impossible
-              changed = true
-            }
-          }
-          if (Grid(x)(y).West.State == CardinalStatus.Empty && y != 0) {
-            if(flodMap(x)(y) == flodMap(x)( y - 1)){
-              Grid(x)(y).West.State = Impossible
-              changed = true
-            }
-          }
-        }
-      }
-    }
-
-    //println(s"postlooper ${Grid(1)(3).East.State}")
-    changed
+    (this.copy(Grid = new_Grid), returnbool)
   }
-
-
 
 
 }//puzzle end

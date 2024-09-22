@@ -12,9 +12,6 @@ import scala.annotation.tailrec
   println("Parser done:")
 
 
-
-
-
   puzzle.linkGrid()
 
 
@@ -37,12 +34,9 @@ import scala.annotation.tailrec
 
 
   puzzle_to_print.Print()
-
-
-  //puzzle_to_print.Grid(0)(22).debugPrint() //why does north get set to empty
-  //puzzle_to_print.Grid(0)(22).solve()
-  //puzzle_to_print.Grid(0)(22).debugPrint() //why does north get set to empty
-  puzzle_to_print.Print()
+  val (newPuzzle, _) = puzzle_to_print.markOutSingles()
+  println("singles test")
+  newPuzzle.Print()
 
 
 }

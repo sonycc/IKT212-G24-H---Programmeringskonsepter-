@@ -5,7 +5,7 @@ import java.io.{BufferedWriter, File, FileWriter}
 
 object PuzzleParser {
 
-  var startPoint = 3
+  var startPoint = 1
 
   import scala.io.Source
 
@@ -131,6 +131,13 @@ object PuzzleParser {
         Cardinal(CardinalStatus.Confirmed))  // South
         => "╔"
 
+        case Node(NodeDirection.None, NodeStatus.Impossible,
+        Cardinal(CardinalStatus.Impossible), // North
+        Cardinal(CardinalStatus.Impossible), // West
+        Cardinal(CardinalStatus.Impossible),  // East
+        Cardinal(CardinalStatus.Impossible))  // South
+        => "X"
+
         case _ => "_"
       }
     }))
@@ -162,7 +169,7 @@ object PuzzleParser {
     def writer(puzzle: Puzzle): Unit = {
       val grid_solved = ConvertFinishedGridToTXT(puzzle.Grid)
       val puzzle_finished = formatPuzzle(grid_solved, puzzle.HintRow, puzzle.HintCol)
-      //filewriter = fileWriter(puzzle_finished, "puzzle_solved.txt")
+      fileWriter(puzzle_finished, "puzzle_solved.txt")
     }
 
 

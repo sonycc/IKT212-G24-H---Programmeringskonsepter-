@@ -5,32 +5,40 @@ import java.io.{BufferedWriter, File, FileWriter}
 
 object PuzzleParser {
 
-  var startPoint = 9
+  var startPoint = 3
+
+  import scala.io.Source
 
   def dataParser(filePath: String): Array[Array[String]] = {
-    val lines = Source.fromFile(filePath).getLines()
+    val source = Source.fromFile(filePath)
+    try {
+      val lines = source.getLines()
 
-    var gridIndex = 0
-    var parsing = false
-    val data = lines.filter { line =>
-        if (line.contains("size")) {
-          parsing = gridIndex == startPoint
-          gridIndex+=1
-          false
+      var gridIndex = 0
+      var parsing = false
+      val data = lines.filter { line =>
+          if (line.contains("size")) {
+            parsing = gridIndex == startPoint
+            gridIndex += 1
+            false
+          }
+          else if (parsing && line.nonEmpty) {
+            true
+          }
+          else {
+            false
+          }
         }
-        else if (parsing && line.nonEmpty) {
-          true
-        }
-        else {
-          false
-        }
-      }
-      .map { line =>
-        line.split("\\s+")
-      }.toArray
-    startPoint+=1
-    data
+        .map { line =>
+          line.split("\\s+")
+        }.toArray
+      startPoint += 1
+      data
+    } finally {
+      source.close()
+    }
   }
+
   def gridIdentifier(data: Array[Array[String]]): (Array[Int], Array[Int], Array[Array[String]], Int, Int) = {
     val hintRow: Array[Int] = data.tail.map(row => row.last.toInt)
     val hintCol: Array[Int] = data.head.map(_.toInt)

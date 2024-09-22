@@ -70,6 +70,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   } else {
     if (node_puzzle.isSolved) {
       println("The puzzle is solved!! Wohoo!")
+      writer(puzzle)
       return (node_puzzle, true)
     } else {
       println("Sadly it was not solved :|")

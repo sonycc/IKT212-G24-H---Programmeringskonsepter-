@@ -309,8 +309,12 @@ case class Puzzle(size_X: Int,
     //There were options here to make it @tailrec but thex either add lists or stacks which just obfuscate the operational flow.
     def loopFinderStep(y: Int, x: Int, Dir: Int): Unit = {
 
-      if (insideBounds(y, x)){
+      if (insideBounds(x, y)){
+        if (y == 8) {
+          print("test")
+        }
         if (loopMap(y)(x) == 0){
+
 
           loopMap(y)(x) = loopCounter //Set current node to have the current loop ID that is being looked at.
 

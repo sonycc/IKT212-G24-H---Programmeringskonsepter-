@@ -5,7 +5,7 @@ import java.io.{BufferedWriter, File, FileWriter}
 
 object PuzzleParser {
 
-  var startPoint = 1
+  var startPoint = 3
 
   import scala.io.Source
 

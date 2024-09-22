@@ -587,7 +587,7 @@ case class Puzzle(size_X: Int,
 
 
 
-  def markOutSingles(): (Puzzle, Boolean) = {
+  def markOutSingles(): ( Boolean) = {
 
 
     //Do the code that takes the solved rows and cols and returns a new puzzle
@@ -597,68 +597,59 @@ case class Puzzle(size_X: Int,
     var skipCheck :Boolean = false
 
 
-
-    val new_Grid = Grid.zipWithIndex.map{ case (row, rowIndex) =>
-      row.zipWithIndex.map { case (node, colIndex) =>
+    for (y <- 0 until size_Y) {
+      for (x <- 0 until size_X) {
 
         skipCheck = false
 
-        if(rowIndex == 1 && colIndex == 0){
-          println("debug")
-        }
+
 
         //  check if node is possible final in row * col
-        if ((HintRow(rowIndex)) - nodeSum(getRow(rowIndex)) == 1  //Row needs 1
-          && (HintCol(colIndex) - nodeSum(getCol(colIndex)) == 1) //Col needs 1
-          && (node.Status == NodeStatus.Empty)) {                 //Node is empty
+        if ((HintRow(y)) - nodeSum(getRow(y)) == 1 //Row needs 1
+          && (HintCol(x) - nodeSum(getCol(x)) == 1) //Col needs 1
+          && (Grid(y)(x).Status == NodeStatus.Empty)) { //Node is empty
 
-          if(rowIndex != 0){
-            if(node.North.State != CardinalStatus.Impossible
-              || Grid(rowIndex-1)(colIndex).Status != NodeStatus.Empty){
+          if (y == 1 && x == 1) {
+            println("debug")
+          }
+
+          if (x != 0 && !skipCheck) {
+            if (Grid(y)(x).North.State == CardinalStatus.Impossible
+              || Grid(x - 1)(y).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $rowIndex , $colIndex dud")
-              node.copy()
-
+              println(s"Marked $x , $y dud")
             }
           }
-          if (rowIndex != size_X) {
-            if (node.South.State != CardinalStatus.Impossible
-              || Grid(rowIndex+1)(colIndex).Status != NodeStatus.Empty) {
-              node.copy()
-              println(s"Marked $rowIndex , $colIndex dud")
-
-            }
-          }
-          if (colIndex != 0) {
-            if (node.West.State != CardinalStatus.Impossible
-              || Grid(rowIndex)(colIndex-1).Status != NodeStatus.Empty) {
+          if (x != size_X && !skipCheck) {
+            if (Grid(y)(x).South.State == CardinalStatus.Impossible
+              || Grid(x + 1)(y).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $rowIndex , $colIndex dud")
-              node.copy()
-
+              println(s"Marked $x , $y dud")
             }
           }
-          if (colIndex != size_Y) {
-            if (node.East.State != CardinalStatus.Impossible
-              || Grid(rowIndex)(colIndex+1).Status != NodeStatus.Empty) {
+          if (y != 0 && !skipCheck) {
+            if (Grid(y)(x).West.State == CardinalStatus.Impossible
+              || Grid(x)(y - 1).Status != NodeStatus.Empty) {
               skipCheck = true
-              println(s"Marked $rowIndex , $colIndex dud")
-              node.copy()
-
+              println(s"Marked $x , $y dud")
             }
           }
-          println(s"Marked $rowIndex , $colIndex")
-          returnbool = true
-          node.markImpossible()
-        }
-
-        else {
-          node
+          if (y != size_Y && !skipCheck) {
+            if (Grid(y)(x).East.State == CardinalStatus.Impossible
+              || Grid(x)(y + 1).Status != NodeStatus.Empty) {
+              skipCheck = true
+              println(s"Marked $x , $y dud")
+            }
+          }
+          if (!skipCheck) {
+            println(s"Marked $x , $y")
+            returnbool = true
+            Grid(y)(x) = Grid(y)(x).markImpossible()
+          }
         }
       }
     }
-
-    (this.copy(Grid = new_Grid), returnbool)
+    returnbool
   }
 
 

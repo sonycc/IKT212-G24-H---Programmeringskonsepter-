@@ -34,9 +34,7 @@ import scala.annotation.tailrec
 
 
   puzzle_to_print.Print()
-  val (newPuzzle, _) = puzzle_to_print.markOutSingles()
-  println("singles test")
-  newPuzzle.Print()
+ 
 
 
 }
@@ -52,6 +50,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
   val (rowcol_puzzle, changed_1) = puzzle.solveRowCols()
   val (node_puzzle, changed_2) = rowcol_puzzle.solveEachNode()
   val (changed_3) = node_puzzle.loopFinder()
+  val (changed_4) = node_puzzle.markOutSingles()
   node_puzzle.findAndEnclose()
 
 
@@ -59,7 +58,7 @@ def solverLoop(puzzle: Puzzle): (Puzzle, Boolean) = {
 
 
 
-  if (changed_1 || changed_2 || changed_3) {
+  if (changed_1 || changed_2 || changed_3 || changed_4) {
     solverLoop(node_puzzle)
   } else {
     if (node_puzzle.isSolved) {

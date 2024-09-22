@@ -3,9 +3,11 @@ import scala.io.Source
 import java.io.{BufferedWriter, File, FileWriter}
 
 
-object PuzzleParser {
+object PuzzleReaderWriter {
 
-  var startPoint = 3
+  var startPoint = 0
+  var sourceFilePath: String = ""
+  var outputFilePath: String = ""
   /*
   0- solved
   1- debugger
@@ -19,10 +21,34 @@ object PuzzleParser {
   9-
    */
 
-  import scala.io.Source
 
-  def dataParser(filePath: String): Array[Array[String]] = {
-    val source = Source.fromFile(filePath)
+  def initReaderWriter(inFile: String, outFile: String): Unit = {
+    sourceFilePath = inFile
+    outputFilePath = outFile
+  }
+
+  def closeInput(): Unit = {
+
+  }
+
+  def closeOutput(): Unit = {
+
+  }
+
+  def getNumberOfPuzzle(): Int = {
+
+    try {
+      var source = Source.fromFile(sourceFilePath)
+      val firstLine = source.getLines().next() // Get the first line of the file
+      val numberOfPuzzles = firstLine.split("\\s+")(1).toInt // Split the line by spaces and get the second element
+      numberOfPuzzles
+    } finally {
+      //sourceFile.close()
+    }
+  }
+
+  def dataParser(): Array[Array[String]] = {
+    val source = Source.fromFile(sourceFilePath)
     try {
       val lines = source.getLines()
 
@@ -44,7 +70,7 @@ object PuzzleParser {
         .map { line =>
           line.split("\\s+")
         }.toArray
-      startPoint += 1
+      startPoint = startPoint + 1
       data
     } finally {
       source.close()
@@ -76,7 +102,6 @@ object PuzzleParser {
           throw new IllegalArgumentException(s"Unknown symbol: $cell")
       }
     }))
-
   }
 
   def PuzzleCreator(size_X: Int, size_Y: Int, grid: Array[Array[Node]], hintRow_X: Array[Int], hintRow_Y: Array[Int]): Puzzle = {
@@ -84,23 +109,26 @@ object PuzzleParser {
   }
 
 
-  def parser(): Puzzle = {
-    val filePath = "puzzle_unsolved.txt"
-    val data = dataParser(filePath)
-    val (hintRow, hintCol, tmpGrid, size_X, size_Y) = gridIdentifier(data)
-    val grid = ConvertGridToNode(tmpGrid)
-    val puzzle = PuzzleCreator(size_X, size_Y, grid, hintRow, hintCol)
-    for (row <- grid) {
-      println(row.mkString("[", " ", "]"))
+  def parser(): Array[Puzzle] = {
+
+    var array_of_puzzle: Array[Puzzle] = Array()
+
+    for (i <- 0 until getNumberOfPuzzle()) {
+      var data = dataParser()
+      var (hintRow, hintCol, tmpGrid, size_X, size_Y) = gridIdentifier(data)
+      var grid = ConvertGridToNode(tmpGrid)
+      var puzzle = PuzzleCreator(size_X, size_Y, grid, hintRow, hintCol)
+
+      array_of_puzzle = array_of_puzzle :+ puzzle
     }
-    puzzle
+    array_of_puzzle
   }
 
 
   def ConvertFinishedGridToTXT(finishedGrid: Array[Array[Node]]): Array[Array[String]] = {
     finishedGrid.map(row => row.map(cell => {
       cell match {
-        
+
         case Node(NodeDirection.Vertical, NodeStatus.Set,
         Cardinal(CardinalStatus.Confirmed),  // North
         Cardinal(CardinalStatus.Impossible), // West
@@ -148,9 +176,9 @@ object PuzzleParser {
         Cardinal(CardinalStatus.Impossible), // West
         Cardinal(CardinalStatus.Impossible),  // East
         Cardinal(CardinalStatus.Impossible))  // South
-        => "X"
+        => " "
 
-        case _ => "_"
+        case _ => " "
       }
     }))
   }
@@ -164,25 +192,49 @@ object PuzzleParser {
   }
 
 
-  def fileWriter(puzzle_solved: Array[Array[String]], filePath: String): Unit = {
-      val file = new File(filePath)
-      val writer = new BufferedWriter(new FileWriter(file))
+  def fileWriter(puzzle_solved: Array[Array[String]], size_x: Int, size_y: Int): Unit = {
+    val file = File(outputFilePath)
+    val writer = new BufferedWriter(new FileWriter(file))
 
-      try{
-        puzzle_solved.foreach { row =>
-          writer.write(row.mkString(""))
+    try{
+      writer.write(f"size ${size_x}x${size_y}")
+      writer.newLine()
+
+      puzzle_solved.foreach { row =>
+        writer.write(row.mkString(" "))
+        writer.newLine()
+      }
+    } finally {
+      writer.close()
+    }
+  }
+
+  def writer(puzzles: Array[Puzzle]): Unit = {
+    //val grid_solved = ConvertFinishedGridToTXT(puzzle.Grid)
+    //val puzzle_finished = formatPuzzle(grid_solved, puzzle.HintRow, puzzle.HintCol)
+    //fileWriter(puzzle_finished, "puzzle_solved.txt")
+
+    val file = new File(outputFilePath)
+    val writer = new BufferedWriter(new FileWriter(file))
+
+    try {
+      writer.write(f"puzzles ${puzzles.length}")
+      writer.newLine()
+
+      for (puzzle <- puzzles) {
+        writer.write(f"size ${puzzle.size_X}x${puzzle.size_Y}")
+        writer.newLine()
+
+        formatPuzzle(ConvertFinishedGridToTXT(puzzle.Grid), puzzle.HintRow, puzzle.HintCol).foreach { row =>
+          writer.write(row.mkString(" "))
           writer.newLine()
         }
-      } finally {
-        writer.close()
+
+        //fileWriter(formatPuzzle(ConvertFinishedGridToTXT(puzzle.Grid), puzzle.HintRow, puzzle.HintCol), puzzle.size_X, puzzle.size_Y)
       }
+    } finally {
+      writer.close()
+      //sourceFile.close()
     }
-
-    def writer(puzzle: Puzzle): Unit = {
-      val grid_solved = ConvertFinishedGridToTXT(puzzle.Grid)
-      val puzzle_finished = formatPuzzle(grid_solved, puzzle.HintRow, puzzle.HintCol)
-      fileWriter(puzzle_finished, "puzzle_solved.txt")
-    }
-
-
+  }
 }

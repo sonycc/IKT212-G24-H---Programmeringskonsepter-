@@ -1,5 +1,3 @@
-import CardinalStatus.{Confirmed, Impossible}
-import NodeStatus.Empty
 
 import scala.util.control.Breaks.*
 import scala.annotation.tailrec
@@ -361,25 +359,25 @@ case class Puzzle(size_X: Int,
         if(loopMap(y)(x) != -1){
           if (Grid(y)(x).North.State == CardinalStatus.Empty && y != 0) {
             if(loopMap(y)(x) == loopMap(y - 1)(x)){
-              Grid(y)(x).North.State = Impossible
+              Grid(y)(x).North.State = CardinalStatus.Impossible
               changed = true
             }
           }
           if (Grid(y)(x).East.State == CardinalStatus.Empty && x != size_X) {
             if(loopMap(y)(x) == loopMap(y)(x + 1)){
-              Grid(y)(x).East.State = Impossible
+              Grid(y)(x).East.State = CardinalStatus.Impossible
               changed = true
             }
           }
           if (Grid(y)(x).South.State == CardinalStatus.Empty && y != size_Y) {
             if(loopMap(y)(x) == loopMap(y + 1)(x)){
-              Grid(y)(x).South.State = Impossible
+              Grid(y)(x).South.State = CardinalStatus.Impossible
               changed = true
             }
           }
           if (Grid(y)(x).West.State == CardinalStatus.Empty && x != 0) {
             if(loopMap(y)(x) == loopMap(y)(x - 1)){
-              Grid(y)(x).West.State = Impossible
+              Grid(y)(x).West.State = CardinalStatus.Impossible
               changed = true
             }
           }
@@ -638,19 +636,19 @@ case class Puzzle(size_X: Int,
         }
 
 
+
+
+
+
         else if (HintCol(x) - nodeSum(getCol(x)) == 1
           && (Grid(y)(x).Status == NodeStatus.Empty)){
 
           if((Grid(y)(x).North.State == CardinalStatus.Impossible || Grid(y)(x).South.State == CardinalStatus.Impossible)
           && (Grid(y)(x).West.State == CardinalStatus.Impossible || Grid(y)(x).East.State == CardinalStatus.Impossible)){
 
-            if(insideBounds(x-1, y)){
-              if (Grid(y)(x - 1).Status != NodeStatus.Confirmed) {
-                
-              }
-            }
 
-            if (Grid(y)(x).West.State != CardinalStatus.Confirmed || Grid(y)(x).East.State != CardinalStatus.Confirmed) {
+
+            if (!hasConfirmedNeighbour(y, x)) {
               this.Print()
               println(s"possible col node in $x , $y , Colhints:${HintCol(x)} Nodesum:${nodeSum(getCol(x))}")
               Grid(y)(x) = Grid(y)(x).markImpossible()
@@ -677,6 +675,32 @@ case class Puzzle(size_X: Int,
     returnbool
   }
 
+
+  def hasConfirmedNeighbour(y: Int, x: Int): Boolean = {
+
+    var returnBool: Boolean = false
+    if (insideBounds(x - 1, y)) {
+      if (Grid(y)(x - 1).Status != NodeStatus.Confirmed || Grid(y)(x).West.State == CardinalStatus.Confirmed) {
+        returnBool = true
+      }
+    }
+    if (insideBounds(x + 1, y)) {
+      if (Grid(y)(x + 1).Status != NodeStatus.Confirmed || Grid(y)(x).East.State == CardinalStatus.Confirmed) {
+        returnBool = true
+      }
+    }
+    if (insideBounds(x, y - 1)) {
+      if (Grid(y - 1)(x).Status != NodeStatus.Confirmed || Grid(y)(x).North.State == CardinalStatus.Confirmed) {
+        returnBool = true
+      }
+    }
+    if (insideBounds(x, y + 1)) {
+      if (Grid(y + 1)(x).Status != NodeStatus.Confirmed || Grid(y)(x).North.State == CardinalStatus.Confirmed) {
+        returnBool = true
+      }
+    }
+    returnBool
+  }
 
 }//puzzle end
 

@@ -27,6 +27,14 @@ object PuzzleReaderWriter {
     outputFilePath = outFile
   }
 
+  def printFileContents(): Unit = {
+    println("##File content START##")
+    val source = Source.fromFile(sourceFilePath)
+    source.getLines().foreach(println)
+    source.close()
+    println("##File content END##")
+  }
+
   def closeInput(): Unit = {
 
   }
@@ -186,7 +194,7 @@ object PuzzleReaderWriter {
   def formatPuzzle(grid_solved: Array[Array[String]], hintRow: Array[Int], hintCol: Array[Int]): Array[Array[String]] = {
     val gridWithHintRow = grid_solved.zip(hintRow).map {case (row, hint) => row :+ hint.toString }
     val puzzle_finished = Array(hintCol.map(_.toString)) ++ gridWithHintRow
-    puzzle_finished.foreach(row => println(row.mkString(" ")))
+    //puzzle_finished.foreach(row => println(row.mkString(" ")))
 
     puzzle_finished
   }

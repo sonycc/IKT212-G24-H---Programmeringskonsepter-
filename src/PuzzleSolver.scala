@@ -5,6 +5,7 @@ import scala.annotation.tailrec
 
 
   PuzzleReaderWriter.initReaderWriter(inFile, outFile)
+  PuzzleReaderWriter.printFileContents()
 
   println("Hello world!")
 
@@ -25,7 +26,6 @@ import scala.annotation.tailrec
 
     puzzle_Out
   }
-
 
   PuzzleReaderWriter.writer(solvedPuzzles)
   //AlternativeReaderWriter.writeToFile(outFile, solvedPuzzles)

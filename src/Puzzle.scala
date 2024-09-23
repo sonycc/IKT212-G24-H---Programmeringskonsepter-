@@ -254,6 +254,72 @@ case class Puzzle(size_X: Int,
     }
   }
 
+  def startingNodesPos(): (Int, Int, Int, Int) = {
+    var foundFirst = false
+
+    var y_1 = 0
+    var x_1 = 0
+    var y_2 = 0
+    var x_2 = 0
+
+    for (y <- 0 until size_Y) {
+      for (x <- 0 until size_X) {
+        if (y == 0      && Grid(y)(x).North.State != CardinalStatus.Impossible){
+          if(!foundFirst){
+            foundFirst = true
+            y_1 = y
+            x_1 = x
+          }
+          else{
+            y_2 = y
+            x_2= x
+
+            return (y_1, x_1, y_2, x_2)
+          }
+        }
+        else if (y == size_Y-1 && Grid(y)(x).South.State != CardinalStatus.Impossible) {
+          if (!foundFirst) {
+            foundFirst = true
+            y_1 = y
+            x_1 = x
+          }
+          else {
+            y_2 = y
+            x_2 = x
+
+            return (y_1, x_1, y_2, x_2)
+          }
+        }
+        else if (x == 0      && Grid(y)(x).West.State != CardinalStatus.Impossible) {
+          if (!foundFirst) {
+            foundFirst = true
+            y_1 = y
+            x_1 = x
+          }
+          else {
+            y_2 = y
+            x_2 = x
+
+            return (y_1, x_1, y_2, x_2)
+          }
+        }
+        else if (x == size_Y-1 && Grid(y)(x).East.State != CardinalStatus.Impossible) {
+          if (!foundFirst) {
+            foundFirst = true
+            y_1 = y
+            x_1 = x
+          }
+          else {
+            y_2 = y
+            x_2 = x
+
+            return (y_1, x_1, y_2, x_2)
+          }
+        }
+      }
+    }
+    (0,0,0,0)
+  }
 
   def loopFinder(): Boolean = {
 
@@ -292,7 +358,6 @@ case class Puzzle(size_X: Int,
     }
 
 
-
     var foundNode: Boolean = true;
 
     for (y <- 0 until size_Y){
@@ -308,6 +373,22 @@ case class Puzzle(size_X: Int,
         }
       }
     }
+
+    val(_1, _2, _3, _4) = startingNodesPos()
+    val firstVal  = loopMap(_1)(_2)
+    val secondVal = loopMap(_3)(_4)
+
+
+    for (y <- 0 until size_Y) {
+      for (x <- 0 until size_X) {
+        if (loopMap(y)(x) == firstVal) {
+          loopMap(y)(x) = secondVal
+        }
+      }
+    }
+
+
+
     //println("Printing Loop IDs")
     //loopMap.foreach(row => println(row.mkString(" ")))
     //println(s"prelooper ${Grid(1)(3).East.State}")

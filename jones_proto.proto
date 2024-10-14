@@ -1,9 +1,16 @@
 syntax = "proto3";
 
+message Puzzles {
+  repeated Puzzle puzzle = 1;
+  int32 n = 2;
+}
+
 message Puzzle {
   repeated Row row = 1;
   repeated int32 rowHints = 2;
   repeated int32 colHints = 3;
+  int32 sizex = 4;
+  int32 sizey = 5;
 }
 
 message Row {
@@ -24,7 +31,7 @@ message Cell {
 
 message All {
   oneof all {
-    Puzzle puzzle = 1;
+    Puzzles puzzles = 1;
     Row row = 2;
     Cell cell = 3;
   }

@@ -1,5 +1,5 @@
 import sys
-import schema_pb2
+import jones_proto_pb2
 
 infile = sys.argv[1]
 outfile= sys.argv[2]
@@ -23,13 +23,15 @@ def splitFile(inputFile):
                     boards.append((sizex,sizey))
             return boards
 
-protoPuzzles = schema_pb2.Puzzles()
-inputPuzzles = splitFile(infile)
 
-for puzzle in inputPuzzles:
-    protoPuzzle = protoPuzzles.puzzle.add()
-    protoPuzzle.sizex=puzzle[0]
-    protoPuzzle.sizey=puzzle[1]
 
-with open(outfile, "wb") as f:
-    f.write(protoPuzzles.SerializeToString())
+#protoPuzzles = schema_pb2.Puzzles()
+#inputPuzzles = splitFile(infile)
+
+#for puzzle in inputPuzzles:
+#    protoPuzzle = protoPuzzles.puzzle.add()
+#    protoPuzzle.sizex=puzzle[0]
+#    protoPuzzle.sizey=puzzle[1]
+
+#with open(outfile, "wb") as f:
+#    f.write(protoPuzzles.SerializeToString())

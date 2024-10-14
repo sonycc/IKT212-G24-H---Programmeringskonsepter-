@@ -2,7 +2,7 @@ import java.io.{FileInputStream, FileOutputStream}
 import scala.io._
 import java.util._
 
-object PuzzleReaderWriter{
+object Teacher_PuzzleReaderWriter{
   var unsolvedFile:String="";
   var solvedFile:String="";
   var puzzles:List[Schema.Puzzle] = null;

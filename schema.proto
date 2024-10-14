@@ -1,20 +1,29 @@
 syntax = "proto3";
 
-message Puzzle {
-  int32 sizex = 1;  // Puzzle size for testing.
-  int32 sizey = 2;  // Puzzle size for testing.
-}
-
 message Puzzles {
   repeated Puzzle puzzle = 1;
 }
 
-message Solution {
-  int32 sizex = 1;  // Puzzle size.
-  int32 sizey = 2;  // Puzzle size.
-  string sol = 3;   // Solution as text
+message Puzzle {
+  repeated Row row = 1;
+  repeated int32 rowHints = 2;
+  repeated int32 colHints = 3;
 }
 
-message Solutions {
-  repeated Solution solution = 1;
+message Row {
+  repeated Cell cell = 1;
+}
+
+message Cell {
+  enum CellType {
+    EMPTY = 0;
+    VERTICAL = 1;
+    HORIZONTAL = 2;
+    NW = 3;
+    NE = 4;
+    SW = 5;
+    SE = 6;
+  }
+
+  CellType type = 1;
 }

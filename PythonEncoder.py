@@ -1,5 +1,5 @@
 import sys
-import jones_proto_pb2
+import schema_pb2
 
 infile = sys.argv[1]
 outfile= sys.argv[2]

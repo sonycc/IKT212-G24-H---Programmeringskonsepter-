@@ -1,0 +1,20 @@
+{
+  "name": "scala-cli",
+  "argv": [
+    "/Users/joneviste/Library/Application Support/Coursier/bin/.scala-cli.aux",
+    "bsp",
+    "--json-options",
+    "/Users/joneviste/gitReps/data-assignment/.scala-build/ide-options-v2.json",
+    "--json-launcher-options",
+    "/Users/joneviste/gitReps/data-assignment/.scala-build/ide-launcher-options.json",
+    "--envs-file",
+    "/Users/joneviste/gitReps/data-assignment/.scala-build/ide-envs.json",
+    "/Users/joneviste/gitReps/data-assignment"
+  ],
+  "version": "1.4.3",
+  "bspVersion": "2.1.1",
+  "languages": [
+    "scala",
+    "java"
+  ]
+}

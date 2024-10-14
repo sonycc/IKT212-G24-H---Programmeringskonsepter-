@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+message Puzzle {
+  repeated Row row = 1;
+  repeated int32 rowHints = 2;
+  repeated int32 colHints = 3;
+}
+
+message Row {
+  repeated Cell cell = 1;
+}
+
+message Cell {
+  enum CellType {
+    EMPTY = 0;
+    VERTICAL = 1;
+    HORIZONTAL = 2;
+    NW = 3;
+    NE = 4;
+    SW = 5;
+    SE = 6;
+  }
+}
+
+message All {
+  oneof all {
+    Puzzle puzzle = 1;
+    Row row = 2;
+    Cell cell = 3;
+  }
+}

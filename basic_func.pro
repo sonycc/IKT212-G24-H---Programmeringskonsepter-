@@ -19,3 +19,6 @@ sum_unknown_con([H|T], Sum):- sum_unknown_con(T, Sum1), (H = 0 -> Sum is Sum1 + 
 
 member(X, [X|_]).
 member(X, [_|T]):- member(X, T).
+
+nth_element(0, [Element|_], Element).
+nth_element(N, [_|Tail], Element) :- N > 0, N1 is N - 1, nth_element(N1, Tail, Element).

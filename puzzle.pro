@@ -3,11 +3,10 @@
 
 puzzles([]).
 
+
+
 status(nw). status(ne). status(sw). status(se). status(horiz). status(vert). status(unknown). status(imp).
 con(X):- member(X, [0,1,-1]).
-
-% Get connections from status
-%node(Status, N, E, S, W) :- status(Status), (Status = nw -> N = 1, E = -1, S = -1, W = 1) ; (Status = ne -> N = 1, E = 1, S = -1, W = -1).
 
 % Get status from connections
 node(S, 1, X, Y, 1,_,_) :- con(X), con(Y), X \= 1, Y \= 1 -> S = nw.
@@ -29,6 +28,8 @@ puzzle(X, Y, Grid, HintsCol, HintsRow) :-
     Grid = [[_, _, _, _],
             [_, _, _, _],
             [_, _, _, _],
-            [_, node(status(ne), _, _, _, _), _, _]],
+            [_, [Status, N, E, S, W], _, _]],
+    node(Status, N, E, S, W,_,_),
+    write(Status), nl,
     length(HintsCol, Y),
     length(HintsRow, X).

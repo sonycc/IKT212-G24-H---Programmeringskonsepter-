@@ -13,3 +13,9 @@ sum_true_con([H|T], Sum):- sum_true_con(T, Sum1), (H = 1 -> Sum is Sum1 + 1; Sum
 
 sum_false_con([], 0).
 sum_false_con([H|T], Sum):- sum_false_con(T, Sum1), (H = -1 -> Sum is Sum1 + 1; Sum is Sum1).
+
+sum_unknown_con([], 0).
+sum_unknown_con([H|T], Sum):- sum_unknown_con(T, Sum1), (H = 0 -> Sum is Sum1 + 1; Sum is Sum1).
+
+member(X, [X|_]).
+member(X, [_|T]):- member(X, T).

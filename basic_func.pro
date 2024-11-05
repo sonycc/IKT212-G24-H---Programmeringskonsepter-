@@ -1,0 +1,15 @@
+
+append([], L, L).
+append([H|T], L, [H|T1]):- append(T, L, T1).
+
+contains([H|_], H).
+contains([_|T], H):- contains(T, H).
+
+sum_list([], 0).
+sum_list([H|T], Sum):- sum_list(T, Sum1), Sum is Sum1 + H.
+
+sum_true_con([], 0).
+sum_true_con([H|T], Sum):- sum_true_con(T, Sum1), (H = 1 -> Sum is Sum1 + 1; Sum is Sum1).
+
+sum_false_con([], 0).
+sum_false_con([H|T], Sum):- sum_false_con(T, Sum1), (H = -1 -> Sum is Sum1 + 1; Sum is Sum1).

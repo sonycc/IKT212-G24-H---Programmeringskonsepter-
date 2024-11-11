@@ -1,4 +1,4 @@
-
+:- include('basic_func.pro').
 puzzles([]).
 puzzle(Size_x, Size_y, Grid, HintCol, RowCol).
 

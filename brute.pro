@@ -17,26 +17,29 @@ validate_grid([H|T]):- validate_grid(T), validate_element(H).
 validate_element([]).
 validate_element([H|T]):- validate_element(T), status(H).
 
-validate_all_s3([]).
-validate_all_s3([H|T]):- validate_s3_rows(H), validate_all_s3(T).
+validate_all_s3([],_,_,_,_).
+validate_all_s3([H|T], X, SX, FY, Size_X):- validate_s3_rows(H, X, 1, SX, FY, Size_X), X1 is X+1, validate_all_s3(T, X1, SX, FY, Size_X).
 
-validate_s3_rows([]).
-validate_s3_rows([H|T]):- validate_s3(H), validate_s3_rows(T).
+validate_s3_rows([],_,_,_,_,_).
+validate_s3_rows([H|T], X, Y, SX, FY, Size_X):- validate_s3(H, X, Y, SX, FY, Size_X), Y1 is Y+1, validate_s3_rows(T, X, Y1, SX, FY, Size_X).
 
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 0, not(north(H2)), not(east(H3)), not(south(H4)), not(west(H5)).
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 1, (north(H2); H2 = []), not(east(H3)), not(south(H4)), (west(H5); H5 = []), not(both_empty(H2, H5)).
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 2, (north(H2); H2 = []), (east(H3); H3 = []), not(south(H4)), not(west(H5)), not(both_empty(H2, H3)).
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 3, not(north(H2)), not(east(H3)), (south(H4); H4 = []), (west(H5); H5 = []), not(both_empty(H4, H5)).
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 4, not(north(H2)), (east(H3); H3 = []), (south(H4); H4 = []), not(west(H5)), not(both_empty(H4, H3)).
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 5, not(north(H2)), (east(H3); H3 = []), not(south(H4)), (west(H5); H5 = []), not(both_empty(H3, H5)).
-validate_s3([H1, H2, H3, H4, H5]):- H1 = 6, (north(H2); H2 = []), not(east(H3)), (south(H4); H4 = []), not(west(H5)), not(both_empty(H2, H4)).
+validate_s3([0, H2, H3, H4, H5], _, _, _, _, _):- not(north(H2)), not(east(H3)), not(south(H4)), not(west(H5)).
+validate_s3([1, H2, H3, H4, H5], X, Y, SX, FY, Size_X):- not(east(H3)), not(south(H4)), ((north(H2), west(H5)); (is_start(X, Y, SX); is_finish(Size_X, X, Y, FY))).
+validate_s3([2, H2, H3, H4, H5], X, Y, SX, FY, Size_X):- not(south(H4)), not(west(H5)), ((north(H2), east(H3)); (is_start(X, Y, SX); is_finish(Size_X, X, Y, FY))).
+validate_s3([3, H2, H3, H4, H5], X, Y, SX, FY, Size_X):- not(north(H2)), not(east(H3)), ((south(H4), west(H5)); (is_start(X, Y, SX); is_finish(Size_X, X, Y, FY))).
+validate_s3([4, H2, H3, H4, H5], X, Y, SX, FY, Size_X):- not(north(H2)), not(west(H5)), ((east(H3), south(H4)); (is_start(X, Y, SX); is_finish(Size_X, X, Y, FY))).
+validate_s3([5, H2, H3, H4, H5], X, Y, SX, FY, Size_X):- not(north(H2)), not(south(H4)), ((west(H5), east(H3)); (is_start(X, Y, SX); is_finish(Size_X, X, Y, FY))).
+validate_s3([6, H2, H3, H4, H5], X, Y, SX, FY, Size_X):- not(east(H3)), not(west(H5)), ((north(H2), south(H4)); (is_start(X, Y, SX); is_finish(Size_X, X, Y, FY))).
 
-both_empty([], []).
+is_start(X, 1, X).
+is_finish(X, X, Y, Y).
 
-
-puzzle(1, 2, 2, [[5,_],[_,6]], [2,1], [1,2]).
-puzzle(2, 2, 3, [[5,_,_],[_,6,_]], [2,1,1], [1,3,0]).
-puzzle(3, 4, 4, [[_,_,_,_], [_,_,_,_], [_,_,_,_], [1,4, _, _]], [4, 2, 3, 3], [4, 2, 3, 3]).
+find_start_finish(S1, SX, FY):- s2(S1, [H|_]), east(S_elem), nth1(SX, H, S_elem), 
+                                    length(S1, Size_X), nth1(Size_X, S1, LastRow), north(F_elem), nth1(FY, LastRow, F_elem).
+puzzle(1, 2, 2, [[5,3],[0,6]], [2,1], [1,2], 1, 2).
+puzzle(2, 2, 3, [[5,_,_],[_,6,_]], [2,1,1], [1,3,0], 1, 2).
+puzzle(4, 4, 4, [[_,_,_,_], [_,_,_,_], [_,_,_,_], [1,4, _, _]], [4, 2, 3, 3], [4, 2, 3, 3], 4, 2).
+puzzle(3, 3, 3, [[_,_,_], [_,_,_], [1,4, _]], [3, 2, 3], [3, 2, 3], 3, 2).
 
 s2(Rows, Columns):- transpose(Rows, Columns).
 
@@ -79,13 +82,13 @@ find_element(S1, X, Y, Element):- length(S1, MaxX),
                                       nth1(Y, Row, Element)
                                   ;   Element = []).
 
-run(PuzzleId, Result):- puzzle(PuzzleId, _, _, S1, HR, HC),
+run(PuzzleId, Result):- puzzle(PuzzleId, Size_X, _, S1, HR, HC, SX, FY),
                 validate_grid(S1),
+                s3(S1, S3), 
+                validate_all_s3(S3, 1, SX, FY, Size_X),
                 validate_all_S12(S1, HR), 
                 s2(S1, S2), 
                 validate_all_S12(S2, HC),
-                s3(S1, S3), 
-                validate_all_s3(S3),
                 Result = S1.
 
 

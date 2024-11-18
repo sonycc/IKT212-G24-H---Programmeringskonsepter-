@@ -12,15 +12,17 @@ west(2). west(4). west(5).
 
 puzzle(1, 2, 2, [[5,3],[0,6]], [2,1], [1,2], 1, 2).
 puzzle(2, 2, 3, [[5,_,_],[_,6,_]], [2,1], [1,2,0], 1, 2).
+puzzle(3, 3, 3, [[_, _, _],[_, _, _],[_, _, _]], [3, 2, 2], [3, 1, 3], 3, 3).
 puzzle(4, 4, 4, [[_,_,_,_], [_,_,_,_], [1,_,_,_], [4,_, _, _]], [3, 3, 4, 2], [3, 4, 2, 3], 3, 1).
+puzzle(42, 4, 4, [[_,_,_,_], [_,_,_,_], [_,_,_,_], [_, 1, 2, _]], [4, 2, 2, 4], [4, 2, 2, 4], 2, 4).
 puzzle(3, 3, 3, [[_,_,_], [_,_,_], [1,4, _]], [3, 2, 3], [3, 2, 3], 3, 2).
 puzzle(5, 5, 5, [[_,_,_,_,_], [_,_,_,_,_], [1,_,_,_,_], [_,_,_,_,_], [_,_,4,_,_]], [2, 4, 5, 4, 2], [2, 3, 3, 5, 4], 3, 3).
-Puzzle(6, 6, 6, [[_,_,_,_,_,_],
+puzzle(6, 6, 6, [[_,_,_,_,_,_],
                 [_,_,_,_,_,_],
                 [_,_,_,_,_,_],
                 [_,_,_,_,_,_],
                 [_,_,_,_,_,_],
-                [6,_,_,_,_,6]], [2, 2, 2, 2, 2, 6], [6, 0, 0, 0, 0, 6], 6, 6)
+                [6,_,_,_,_,6]], [6, 2, 2, 2, 2, 2], [6, 1, 1, 1, 1, 6], 6, 6).
 puzzle(7, 7, 7, [[_,_,_,_,4,_,_],
                 [_,_,_,_,_,_,_],
                 [_,_,_,_,_,_,_],
@@ -36,10 +38,14 @@ validate_grid([R1, R2, R3|T], [HR1, HR2, HR3|HT], X, SX, FY, Size_X):-
                     validate_element(R1, X),
                     validate_S3_row(R1, HR1),
                     check_s3_adjacent(R1, X, 1, SX, FY, Size_X),
+                    write("R1"), write(R1), nl,
+                    
                     X1 is X+1, 
                     validate_element(R2, X1),
                     validate_S3_row(R2, HR2),
                     check_s3_adjacent(R2, X1, 1, SX, FY, Size_X),
+                    write("R2"), write(R2), nl,
+
                     X2 is X1+1,
                     validate_element(R3, X2),
                     validate_S3_row(R3, HR3),
@@ -48,7 +54,8 @@ validate_grid([R1, R2, R3|T], [HR1, HR2, HR3|HT], X, SX, FY, Size_X):-
                     check_s3_up_und(R1, X, 1, SX, FY, Size_X),
                     check_s3_up_und(R2, X1, 1, SX, FY, Size_X),
                     (X = Size_X -> check_s3_up_und(R3, X2, 1, SX, FY, Size_X); true),
-                    
+                    write("R3"), write(R3), nl,
+
                     X3 is X2+1, 
                     validate_grid(T, HT, X3, SX, FY, Size_X).
 

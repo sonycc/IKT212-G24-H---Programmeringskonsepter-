@@ -1,0 +1,32 @@
+Puzzles(Puzzle(Row(4, 0), Row(6, 0), rowHints(2, 2), colHints(2, 2)))
+
+0x0a  0000|1010	Key=1	Type=2	Puzzles
+0x16  0001|0110	22		        Length
+0x0a  0000|1010	Key=1	Type=2	Row
+0x06  0000|0110	6		        Length
+0x0a  0000|1010	Key=1	Type=2	Cell
+0x02  0000|0010	2		        Length
+0x08  0000|1000	Key=1	Type=0	CellType
+0x04  0000|0011	4		        Value
+0x0a  0000|1010	Key=1	Type=2	Cell
+0x02  0000|0010	2		        Length
+0x08  0000|1000	Key=1	Type=0	CellType
+0x00  0000|0000	0		        Value
+0x0a  0000|1010	Key=1	Type=2	Row
+0x06  0000|0110	6		        Length
+0x0a  0000|1010	Key=1	Type=2	Cell
+0x02  0000|0010	2		        Length
+0x08  0000|1000	Key=1	Type=0	CellType
+0x06  0000|0110	6		        Value
+0x0a  0000|1010	Key=1	Type=2	Cell
+0x02  0000|0010   2		        Length
+0x08  0000|1000	Key=1	Type=0	CellType
+0x00  0000|0000	0		        Value
+0x10  0001|0000	Key=2	Type=0	rowHints
+0x02  0000|0010	2		        Value
+0x10  0001|0000	Key=2	Type=0	rowHints
+0x02  0000|0010	2		        Value
+0x10  0001|0000	Key=3	Type=0	colHints
+0x02  0000|0010	2		        Value
+0x10  0001|0000	Key=3	Type=0	colHints
+0x02  0000|0010	2		        Value

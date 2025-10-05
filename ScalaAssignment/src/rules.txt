@@ -1,0 +1,44 @@
+Regler:
+
+Hver brikke kan være:
+
+##Node.scala##
+-Mulig: Åpen(usikker)/Confirmed(sikker)/False(umulig)
+-Retning:
+  0-Null
+  1-veritkal
+  2-Horisontal
+  3-NW
+  4-NE
+  5-SW
+  6-SE
+-(Retningner)Venstre/Høyre/Opp/Ned: Åpen/Confirmed/Umulig
+
+##TODOO##
+Telle antall confirmed brikker mot Row/Columb tallet. Merke alle åpne brikker umulige om tallet blir oppfylt
+-Sjekke motsatt. max-Row/Columb == false.antall
+Om Row/Columb tallet == max så merkes alle Confirmed
+
+##TODOO##
+ALLE Brikker(trenger ikke være confrimed) på kanten vil alltid låse vekk retningen utover
+Confirmed brikker i 4 hjørner vil alltid låse segselv til en retning
+
+##Node.scala.Solve()
+    else if (directionSum() == 1) { // result is 1
+##
+Om en brikke har 3 umulige retninger så vil den bli merket Mulig:False
+En umulig brikke vil gjøre naboer sine retninger mot segselv umulig
+
+
+Om en brikke er Confirmed og har 2 retnigner
+-vil den låse vekk de andre retningene for segselv og naboer i de retningene.
+-Den vil confirme brikkene i begge retninger
+-Gi segselv en retning
+
+
+ADVANCED:
+-Tracks kan ikke lage loops
+-noe som har hjørne med X-X vil bli X om colhint eller rowhint == 1  OG de ikke har nabo i den retningen
+-Kan ikke koble "ut" og "inn" sammen før hinrow/hintcol == 0
+-om en node har rowhint=1 og colhint=1 så er den umulig om den ikke har noen naboer.
+-om en brikke bare kan være horizontal og vertical. og ingen naboer. Så må rekken/kolonnen har 3 hint igjen
